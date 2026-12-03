@@ -7,7 +7,7 @@
         public string RestaurantName { get; set; } = string.Empty;
 
         public int TableId { get; set; }
-
+          
         public string TableNumber { get; set; } = string.Empty;
 
         public string QRToken { get; set; } = string.Empty;

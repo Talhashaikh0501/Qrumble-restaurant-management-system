@@ -41,6 +41,15 @@ currentController.Equals(
             StringComparison.OrdinalIgnoreCase
         );
 
+    var isPaymentRequests =
+        currentController.Equals(
+            "Subscription",
+            StringComparison.OrdinalIgnoreCase
+        ) && currentAction.Equals(
+            "PaymentRequests",
+            StringComparison.OrdinalIgnoreCase
+        );
+
     var adminName =
         User.FindFirst("FullName")?.Value
         ?? User.Identity?.Name
@@ -1209,6 +1218,16 @@ currentController.Equals(
 
                 </span>
 
+            </a>
+
+
+            <a asp-area="SuperAdmin"
+               asp-controller="Subscription"
+               asp-action="PaymentRequests"
+               class="rq-master-link @(isPaymentRequests ? "active" : "")">
+                <span class="rq-master-icon">◷</span>
+                <span class="rq-master-link-name">Payment Requests</span>
+                <span class="rq-master-arrow">→</span>
             </a>
 
 

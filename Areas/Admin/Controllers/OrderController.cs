@@ -155,8 +155,11 @@ namespace RestaurantQR.Areas.Admin.Controllers
             order.UpdatedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
 
+            var statusUpdate = new { orderId = order.Id, status = order.Status.ToString() };
             await _orderHub.Clients.Group(OrderHub.GetOrderGroup(order.TrackingToken))
-                .SendAsync("OrderStatusChanged", new { orderId = order.Id, status = order.Status.ToString() });
+                .SendAsync("OrderStatusChanged", statusUpdate);
+            await _orderHub.Clients.Group(OrderHub.GetRestaurantGroup(order.RestaurantId))
+                .SendAsync("OrderStatusChanged", statusUpdate);
 
             TempData["Success"] = "Order rejected.";
             return RedirectToAction(nameof(Details), new { id });

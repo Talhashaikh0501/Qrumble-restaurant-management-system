@@ -120,15 +120,19 @@ namespace RestaurantQR.Areas.Kitchen.Controllers
 
             await _context.SaveChangesAsync();
 
+            var statusUpdate = new
+            {
+                orderId = order.Id,
+                status = order.Status.ToString()
+            };
+
             await _orderHub.Clients
                 .Group(OrderHub.GetOrderGroup(order.TrackingToken))
-                .SendAsync(
-                    "OrderStatusChanged",
-                    new
-                    {
-                        orderId = order.Id,
-                        status = order.Status.ToString()
-                    });
+                .SendAsync("OrderStatusChanged", statusUpdate);
+
+            await _orderHub.Clients
+                .Group(OrderHub.GetRestaurantGroup(order.RestaurantId))
+                .SendAsync("OrderStatusChanged", statusUpdate);
 
             return RedirectToAction(nameof(Index));
         }

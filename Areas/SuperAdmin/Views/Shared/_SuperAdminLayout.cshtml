@@ -35,6 +35,21 @@ currentController.Equals(
             StringComparison.OrdinalIgnoreCase
         );
 
+    var isPaymentSettings =
+        currentController.Equals(
+            "PaymentSettings",
+            StringComparison.OrdinalIgnoreCase
+        );
+
+    var isPaymentRequests =
+        currentController.Equals(
+            "Subscription",
+            StringComparison.OrdinalIgnoreCase
+        ) && currentAction.Equals(
+            "PaymentRequests",
+            StringComparison.OrdinalIgnoreCase
+        );
+
     var adminName =
         User.FindFirst("FullName")?.Value
         ?? User.Identity?.Name
@@ -82,7 +97,7 @@ currentController.Equals(
           content="width=device-width, initial-scale=1.0" />
 
     <title>
-        @ViewData["Title"] - RestaurantQR
+        @ViewData["Title"] - Qrumble
     </title>
 
     <link rel="stylesheet"
@@ -95,7 +110,7 @@ currentController.Equals(
     <style>
 
         /* =========================================================
-                   RESTAURANT QR
+                   QRUMBLE
                    SUPER ADMIN MASTER LAYOUT
                 ========================================================= */
 
@@ -330,7 +345,7 @@ currentController.Equals(
 
 
         /* =========================================================
-                   EXACT CENTER RESTAURANT QR
+                   EXACT CENTER QRUMBLE
                 ========================================================= */
 
         .rq-master-brand {
@@ -973,7 +988,7 @@ currentController.Equals(
 
                 <div class="rq-master-brand-main">
 
-                    Restaurant<span>QR</span>
+                    Qrumble
 
                 </div>
 
@@ -1206,6 +1221,26 @@ currentController.Equals(
             </a>
 
 
+            <a asp-area="SuperAdmin"
+               asp-controller="Subscription"
+               asp-action="PaymentRequests"
+               class="rq-master-link @(isPaymentRequests ? "active" : "")">
+                <span class="rq-master-icon">◷</span>
+                <span class="rq-master-link-name">Payment Requests</span>
+                <span class="rq-master-arrow">→</span>
+            </a>
+
+
+            <a asp-area="SuperAdmin"
+               asp-controller="PaymentSettings"
+               asp-action="Index"
+               class="rq-master-link @(isPaymentSettings ? "active" : "")">
+                <span class="rq-master-icon">▣</span>
+                <span class="rq-master-link-name">Payment Settings</span>
+                <span class="rq-master-arrow">→</span>
+            </a>
+
+
             <div class="rq-master-divider">
             </div>
 
@@ -1275,7 +1310,7 @@ currentController.Equals(
 
             <div class="rq-master-footer-brand">
 
-                Restaurant<span>QR</span>
+                Qrumble
 
             </div>
 

@@ -428,6 +428,9 @@ namespace RestaurantQR.Migrations
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("AddedByAdmin")
+                        .HasColumnType("bit");
+
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
@@ -640,6 +643,26 @@ namespace RestaurantQR.Migrations
                             Name = "1 Year",
                             Price = 17999m
                         });
+                });
+
+            modelBuilder.Entity("RestaurantQR.Models.PlatformPaymentSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpiQrImagePath")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TDA_PlatformPaymentSettings", (string)null);
                 });
 
             modelBuilder.Entity("RestaurantQR.Models.SubscriptionReminderLog", b =>

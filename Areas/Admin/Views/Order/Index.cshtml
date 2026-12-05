@@ -884,6 +884,14 @@
 
 
             <a asp-action="Index"
+               asp-route-status="Accepted"
+               class="order-filter @(currentStatus == "Accepted" ? "active" : "")">
+                <span class="filter-dot"></span>
+                Accepted
+            </a>
+
+
+            <a asp-action="Index"
                asp-route-status="Preparing"
                class="order-filter @(currentStatus == "Preparing" ? "active" : "")">
 

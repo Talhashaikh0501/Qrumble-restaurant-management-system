@@ -46,6 +46,8 @@ namespace RestaurantQR.Models
 
         public int Quantity { get; set; }
 
+        public bool AddedByAdmin { get; set; }
+
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal LineTotal { get; set; }

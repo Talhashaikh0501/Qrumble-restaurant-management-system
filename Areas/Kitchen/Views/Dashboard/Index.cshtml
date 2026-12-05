@@ -814,6 +814,16 @@
             window.location.reload();
         });
 
+        connection.on("OrderStatusChanged", function (update) {
+            console.log("Order status changed:", update);
+            window.location.reload();
+        });
+
+        connection.on("OrderItemsChanged", function (update) {
+            console.log("Order items changed:", update);
+            window.location.reload();
+        });
+
         connection.start()
             .then(function () {
                 console.log("Kitchen connected to OrderHub.");

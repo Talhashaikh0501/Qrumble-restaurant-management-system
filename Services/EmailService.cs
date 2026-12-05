@@ -30,16 +30,16 @@ namespace RestaurantQR.Services
             string temporaryPassword)
         {
             var subject =
-                "Payment Received - RestaurantQR Approval Pending";
+                "Payment Request Submitted - Qrumble Approval Pending";
 
             var body = BuildEmailTemplate(
-                title: "Payment Received Successfully",
+                title: "Payment Request Submitted",
                 subtitle: "Your account is waiting for Super Admin approval.",
                 content: $@"
                     <p>Hello <strong>{E(ownerName)}</strong>,</p>
 
                     <p>
-                        We have successfully received the payment for
+                        We have received your payment request for
                         <strong>{E(restaurantName)}</strong>.
                     </p>
 

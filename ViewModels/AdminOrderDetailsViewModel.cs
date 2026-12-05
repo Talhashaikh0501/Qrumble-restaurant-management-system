@@ -39,5 +39,7 @@
         public int Quantity { get; set; }
 
         public decimal LineTotal { get; set; }
+
+        public bool AddedByAdmin { get; set; }
     }
 }

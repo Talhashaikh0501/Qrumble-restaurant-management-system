@@ -139,6 +139,10 @@ namespace RestaurantQR.Controllers
         {
             if (!ModelState.IsValid)
             {
+                ViewBag.UpiQrImagePath = await _context.PlatformPaymentSettings
+                    .Where(x => x.Id == 1)
+                    .Select(x => x.UpiQrImagePath)
+                    .FirstOrDefaultAsync();
                 return View(model);
             }
 
@@ -179,19 +183,32 @@ namespace RestaurantQR.Controllers
             // Razorpay can be integrated later.
             // =====================================================
 
-            if (model.PaymentMethod == null)
+            if (model.PaymentMethod != PaymentMethod.UPI &&
+                model.PaymentMethod != PaymentMethod.Cash)
             {
-                ModelState.AddModelError(
-                    nameof(model.PaymentMethod),
-                    "Please select a payment method."
-                );
+                ModelState.AddModelError(nameof(model.PaymentMethod), "Please select Cash or UPI.");
+                ViewBag.UpiQrImagePath = await _context.PlatformPaymentSettings
+                    .Where(x => x.Id == 1)
+                    .Select(x => x.UpiQrImagePath)
+                    .FirstOrDefaultAsync();
+                return View(model);
+            }
 
+            var configuredQr = await _context.PlatformPaymentSettings
+                .Where(x => x.Id == 1)
+                .Select(x => x.UpiQrImagePath)
+                .FirstOrDefaultAsync();
 
+            if (model.PaymentMethod == PaymentMethod.UPI &&
+                string.IsNullOrWhiteSpace(configuredQr))
+            {
+                ModelState.AddModelError(nameof(model.PaymentMethod),
+                    "UPI is not configured yet. Please choose Cash.");
+                ViewBag.UpiQrImagePath = null;
                 return View(model);
             }
 
 
-            // =====================================================
             // PREVENT DUPLICATE ADMIN EMAIL
             // =====================================================
 
@@ -320,14 +337,10 @@ namespace RestaurantQR.Controllers
                         Status =
                             SubscriptionStatus.Pending,
 
-                        PaymentStatus =
-                            PaymentStatus.Paid,
+                        PaymentStatus = PaymentStatus.Pending,
 
                         PaymentMethod =
                             model.PaymentMethod,
-
-                        PaidAt =
-                            DateTime.UtcNow,
 
                         CreatedAt =
                             DateTime.UtcNow
@@ -602,8 +615,8 @@ namespace RestaurantQR.Controllers
                 temporaryPassword;
 
 
-            TempData["ApprovalPending"] =
-                true;
+            TempData["ApprovalPending"] = true;
+            TempData["PaymentMethod"] = model.PaymentMethod?.ToString() ?? "Cash";
 
 
             return RedirectToAction(

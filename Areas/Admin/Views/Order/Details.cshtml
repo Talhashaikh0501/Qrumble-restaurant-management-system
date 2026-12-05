@@ -1,7 +1,10 @@
 ﻿@model RestaurantQR.ViewModels.AdminOrderDetailsViewModel
+@using RestaurantQR.Models
 
 @{
     ViewData["Title"] = "Order Details";
+    var menuItems = ViewBag.MenuItems as List<MenuItem> ?? new List<MenuItem>();
+    var menuOptions = ViewBag.MenuOptions as List<MenuItemOption> ?? new List<MenuItemOption>();
 }
 
 <style>
@@ -639,10 +642,27 @@
         }
     }
 
+
+    .order-action-panel { margin: 0 0 20px; padding: 20px; border: 1px solid var(--od-line); border-radius: 20px; background: rgba(245,230,202,.30); }
+    .order-action-panel h3 { margin: 0 0 12px; color: var(--od-espresso); font: 600 18px Georgia,serif; }
+    .order-action-row { display:flex; flex-wrap:wrap; gap:10px; }
+    .order-action-btn { border:0; border-radius:24px; padding:11px 18px; background:var(--od-espresso); color:#fffdf7; font-weight:700; font-size:12px; }
+    .order-action-btn.danger { background:#9A5147; }
+    .order-add-grid { display:grid; grid-template-columns: minmax(0,1fr) 100px; gap:10px; }
+    .order-add-grid select,.order-add-grid input { width:100%; min-height:44px; padding:8px 11px; border:1px solid var(--od-line); border-radius:12px; background:#fffdf7; color:var(--od-espresso); }
+    .order-admin-added { display:inline-block; margin-left:7px; padding:3px 7px; border-radius:10px; background:#e8f0df; color:#52673c; font:700 9px Arial,sans-serif; }
+    .order-flash { padding:12px 16px; margin-bottom:15px; border-radius:12px; background:#e8f0df; color:#435b34; font-size:13px; }
+    .order-flash.error { background:#f7e5e1; color:#87483e; }
+    @@media(max-width:600px){.order-add-grid{grid-template-columns:1fr}.order-action-row form{flex:1}.order-action-btn{width:100%}}
+
 </style>
 
 
 <div class="order-details-page">
+
+    @if (TempData["Success"] != null) { <div class="order-flash">@TempData["Success"]</div> }
+    @if (TempData["Error"] != null) { <div class="order-flash error">@TempData["Error"]</div> }
+
 
     <!-- =====================================================
          PAGE HEADER
@@ -743,6 +763,7 @@
 
                                     <div class="order-item-name">
                                         @item.Name
+                                        @if (item.AddedByAdmin) { <span class="order-admin-added">Added by admin</span> }
                                     </div>
 
                                     <div class="order-item-meta">
@@ -773,6 +794,46 @@
                         itemNumber++;
                     }
 
+
+                    <section class="order-action-panel">
+                        <h3>Add items to this order</h3>
+                        @if (menuItems.Count == 0)
+                        {
+                            <p class="text-muted mb-0">No available menu items found.</p>
+                        }
+                        else if (Model.Status == "Completed" || Model.Status == "Cancelled")
+                        {
+                            <p class="text-muted mb-0">This order is closed. New items cannot be added.</p>
+                        }
+                        else
+                        {
+                            <form asp-area="Admin" asp-controller="Order" asp-action="AddItem" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <div class="order-add-grid">
+                                    <select name="menuItemId" required>
+                                        <option value="">Choose menu item</option>
+                                        @foreach (var menuItem in menuItems)
+                                        {
+                                            <option value="@menuItem.Id">@menuItem.Name — ₹@menuItem.Price.ToString("0.00")</option>
+                                        }
+                                    </select>
+                                    <input type="number" name="quantity" min="1" max="50" value="1" required aria-label="Quantity" />
+                                </div>
+                                @if (menuOptions.Count > 0)
+                                {
+                                    <select name="menuItemOptionId" style="width:100%;min-height:44px;margin-top:10px;padding:8px 11px;border:1px solid var(--od-line);border-radius:12px;background:#fffdf7;color:var(--od-espresso);">
+                                        <option value="">Default item price (no option)</option>
+                                        @foreach (var option in menuOptions)
+                                        {
+                                            <option value="@option.Id">@option.MenuItem.Name — @option.Name (₹@option.Price.ToString("0.00"))</option>
+                                        }
+                                    </select>
+                                }
+                                <button type="submit" class="order-action-btn" style="margin-top:12px;">+ Add item & update total</button>
+                            </form>
+                        }
+                    </section>
 
                     <!-- SUMMARY -->
 
@@ -903,6 +964,32 @@
 
                     </div>
 
+
+                    @if (Model.Status == "Pending")
+                    {
+                        <div class="order-action-panel">
+                            <h3>Order decision</h3>
+                            <div class="order-action-row">
+                                <form asp-area="Admin" asp-controller="Order" asp-action="AcceptOrder" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@Model.Id" />
+                                    <button type="submit" class="order-action-btn">✓ Accept order</button>
+                                </form>
+                                <form asp-area="Admin" asp-controller="Order" asp-action="RejectOrder" method="post" onsubmit="return confirm('Reject this order?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@Model.Id" />
+                                    <button type="submit" class="order-action-btn danger">Reject</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                    else if (Model.Status == "Accepted")
+                    {
+                        <div class="order-action-panel">
+                            <h3>Order accepted</h3>
+                            <p class="mb-0 text-muted">This order is now available to kitchen staff for preparation.</p>
+                        </div>
+                    }
 
                     <!-- STATUS -->
 

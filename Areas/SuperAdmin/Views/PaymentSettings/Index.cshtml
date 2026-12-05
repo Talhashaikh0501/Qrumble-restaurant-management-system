@@ -1,0 +1,72 @@
+@model RestaurantQR.Models.PlatformPaymentSetting?
+
+@{
+    ViewData["Title"] = "Payment Settings";
+}
+
+<style>
+    .payment-settings-page { width: min(980px, calc(100% - 36px)); margin: 0 auto; padding: 34px 0 60px; color: #4B3832; }
+    .payment-settings-hero { margin-bottom: 28px; }
+    .payment-settings-eyebrow { color: #9A7448; font-size: 10px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; }
+    .payment-settings-title { margin: 10px 0; font: 400 clamp(34px, 5vw, 54px)/1.05 Georgia, serif; color: #4B3832; }
+    .payment-settings-copy { max-width: 650px; color: #8B7565; line-height: 1.7; }
+    .payment-settings-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, .8fr); gap: 28px; padding: clamp(20px, 4vw, 34px); border: 1px solid rgba(255,255,255,.95); border-radius: 24px; background: rgba(255,253,247,.82); box-shadow: 0 18px 48px rgba(75,56,50,.08); }
+    .payment-settings-card h2 { font: 400 25px Georgia, serif; margin: 0 0 10px; }
+    .payment-settings-help { color: #8B7565; font-size: 13px; line-height: 1.7; margin-bottom: 22px; }
+    .payment-settings-file { display: block; width: 100%; padding: 14px; border: 1px dashed #B8894D; border-radius: 14px; background: #FFFDF7; font-size: 13px; }
+    .payment-settings-submit { margin-top: 16px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 25px; background: #4B3832; color: #FFFDF7; font-weight: 700; }
+    .payment-settings-preview { display: flex; min-height: 260px; align-items: center; justify-content: center; padding: 20px; border: 1px solid rgba(111,78,55,.12); border-radius: 18px; background: #F8EDDA; }
+    .payment-settings-preview img { display: block; max-width: 100%; max-height: 280px; object-fit: contain; border-radius: 10px; }
+    .payment-settings-empty { color: #8B7565; text-align: center; font-size: 13px; }
+    .payment-settings-alert { padding: 13px 16px; margin-bottom: 16px; border-radius: 13px; font-size: 13px; }
+    .payment-settings-alert.success { background: #e8f0df; color: #435b34; }
+    .payment-settings-alert.error { background: #f7e5e1; color: #87483e; }
+    @@media (max-width: 720px) { .payment-settings-card { grid-template-columns: 1fr; } }
+</style>
+
+<div class="payment-settings-page">
+    <header class="payment-settings-hero">
+        <div class="payment-settings-eyebrow">Platform configuration</div>
+        <h1 class="payment-settings-title">UPI Payment Settings</h1>
+        <p class="payment-settings-copy">Upload the official Qrumble UPI QR code. This saved image will be shown to restaurant owners when UPI is offered for subscription payments.</p>
+    </header>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="payment-settings-alert success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="payment-settings-alert error">@TempData["Error"]</div>
+    }
+
+    <section class="payment-settings-card">
+        <div>
+            <h2>Upload or replace QR code</h2>
+            <p class="payment-settings-help">Use a clear PNG, JPG, JPEG or WEBP image. Maximum file size: 5 MB. Replacing the QR code updates the image used for future subscription checkouts.</p>
+            <form asp-area="SuperAdmin" asp-controller="PaymentSettings" asp-action="UploadQrCode" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <label for="qrCode" class="form-label fw-semibold">UPI QR image</label>
+                <input id="qrCode" name="qrCode" type="file" class="payment-settings-file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" required />
+                <button type="submit" class="payment-settings-submit">Save UPI QR code</button>
+            </form>
+        </div>
+        <div>
+            <h2>Current QR code</h2>
+            <div class="payment-settings-preview">
+                @if (!string.IsNullOrWhiteSpace(Model?.UpiQrImagePath))
+                {
+                    <img src="@Model.UpiQrImagePath" alt="Current Qrumble UPI QR code" />
+                }
+                else
+                {
+                    <div class="payment-settings-empty"><div style="font-size:42px;margin-bottom:10px;">▦</div>No UPI QR code uploaded yet.</div>
+                }
+            </div>
+            @if (Model != null && !string.IsNullOrWhiteSpace(Model.UpiQrImagePath))
+            {
+                <p class="text-muted small mt-2 mb-0">Last updated: @Model.UpdatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</p>
+            }
+        </div>
+    </section>
+</div>

@@ -72,6 +72,7 @@
         }
     }
 
+    /** @param {HTMLDivElement} row */
     function attachRemoveButton(row) {
         const button = row.querySelector(".remove-option");
 

@@ -126,8 +126,11 @@ namespace RestaurantQR.Areas.Admin.Controllers
             order.UpdatedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
 
+            var statusUpdate = new { orderId = order.Id, status = order.Status.ToString() };
             await _orderHub.Clients.Group(OrderHub.GetOrderGroup(order.TrackingToken))
-                .SendAsync("OrderStatusChanged", new { orderId = order.Id, status = order.Status.ToString() });
+                .SendAsync("OrderStatusChanged", statusUpdate);
+            await _orderHub.Clients.Group(OrderHub.GetRestaurantGroup(order.RestaurantId))
+                .SendAsync("OrderStatusChanged", statusUpdate);
 
             TempData["Success"] = "Order accepted and sent to the kitchen.";
             return RedirectToAction(nameof(Details), new { id });
@@ -226,14 +229,17 @@ namespace RestaurantQR.Areas.Admin.Controllers
 
             await _context.SaveChangesAsync();
 
+            var itemsUpdate = new
+            {
+                orderId = order.Id,
+                subtotal = order.Subtotal,
+                tax = order.Tax,
+                total = order.Total
+            };
             await _orderHub.Clients.Group(OrderHub.GetOrderGroup(order.TrackingToken))
-                .SendAsync("OrderItemsChanged", new
-                {
-                    orderId = order.Id,
-                    subtotal = order.Subtotal,
-                    tax = order.Tax,
-                    total = order.Total
-                });
+                .SendAsync("OrderItemsChanged", itemsUpdate);
+            await _orderHub.Clients.Group(OrderHub.GetRestaurantGroup(order.RestaurantId))
+                .SendAsync("OrderItemsChanged", itemsUpdate);
 
             TempData["Success"] = $"{quantity} × {itemName} added to the order. Total updated.";
             return RedirectToAction(nameof(Details), new { id });

@@ -1260,56 +1260,37 @@
                                 <!-- ACTION -->
                                 <td class="restaurant-sub-action-cell">
 
-                                    @if (
-                                        subscription.PaymentStatus ==
-                                            PaymentStatus.Paid
-                                        &&
-                                        subscription.Status ==
-                                            SubscriptionStatus.Pending
-                                    )
+                                    @if (subscription.Status == SubscriptionStatus.Pending &&
+                                         subscription.PaymentStatus == PaymentStatus.Pending &&
+                                         (subscription.PaymentMethod == PaymentMethod.UPI ||
+                                          subscription.PaymentMethod == PaymentMethod.Cash))
                                     {
-                                        <form asp-area="SuperAdmin"
-                                              asp-controller="Subscription"
-                                              asp-action="ApproveSubscription"
-                                              method="post"
-                                              class="restaurant-sub-approve-form"
-                                              onsubmit="return confirmSubscriptionApproval('@subscription.Restaurant.Name');">
-
-                                            @Html.AntiForgeryToken()
-
-
-                                            <input type="hidden"
-                                                   name="id"
-                                                   value="@subscription.Id" />
-
-
-                                            <button type="submit"
-                                                    class="restaurant-sub-approve-btn">
-
-                                                ✓ Confirm & Activate
-
-                                            </button>
-
-                                        </form>
+                                        <div class="d-flex flex-column gap-2">
+                                            <form asp-area="SuperAdmin" asp-controller="Subscription" asp-action="ApproveSubscription" method="post"
+                                                  onsubmit="return confirmSubscriptionApproval('@subscription.Restaurant.Name');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@subscription.Id" />
+                                                <button type="submit" class="restaurant-sub-approve-btn">✓ Verify & Activate</button>
+                                            </form>
+                                            <form asp-area="SuperAdmin" asp-controller="Subscription" asp-action="RejectPayment" method="post"
+                                                  onsubmit="return confirm('Reject this payment request? The restaurant account will remain inactive.');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@subscription.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Reject request</button>
+                                            </form>
+                                        </div>
                                     }
-                                    else if (
-                                        subscription.Status ==
-                                        SubscriptionStatus.Active
-                                    )
+                                    else if (subscription.Status == SubscriptionStatus.Active)
                                     {
-                                        <span class="restaurant-sub-active-text">
-
-                                            Confirmed
-
-                                        </span>
+                                        <span class="restaurant-sub-active-text">Confirmed</span>
+                                    }
+                                    else if (subscription.PaymentStatus == PaymentStatus.Failed)
+                                    {
+                                        <span class="restaurant-sub-unavailable">Rejected</span>
                                     }
                                     else
                                     {
-                                        <span class="restaurant-sub-unavailable">
-
-                                            Not Available
-
-                                        </span>
+                                        <span class="restaurant-sub-unavailable">Not Available</span>
                                     }
 
                                 </td>

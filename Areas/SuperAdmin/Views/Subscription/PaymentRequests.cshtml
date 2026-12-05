@@ -1,0 +1,73 @@
+@model IEnumerable<RestaurantQR.Models.Subscription>
+@using RestaurantQR.Models
+@{
+    ViewData["Title"] = "Payment Requests";
+}
+<style>
+    .payreq-page{width:min(1180px,calc(100% - 32px));margin:0 auto;color:#4B3832}
+    .payreq-hero{margin-bottom:26px}
+    .payreq-kicker{font-size:10px;letter-spacing:3px;font-weight:800;color:#B8894D;text-transform:uppercase}
+    .payreq-title{font:400 clamp(36px,5vw,58px)/1.05 Georgia,serif;margin:10px 0;color:#4B3832}
+    .payreq-copy{color:#8B7565;max-width:700px;line-height:1.7}
+    .payreq-card{overflow:hidden;border:1px solid rgba(255,255,255,.95);border-radius:22px;background:rgba(255,253,247,.9);box-shadow:0 18px 45px rgba(75,56,50,.09)}
+    .payreq-table{width:100%;border-collapse:collapse;min-width:760px}
+    .payreq-table th,.payreq-table td{padding:16px 18px;text-align:left;border-bottom:1px solid rgba(75,56,50,.09);font-size:13px}
+    .payreq-table th{font-size:9px;letter-spacing:1.8px;text-transform:uppercase;color:#8B7565;background:#F5E6CA}
+    .payreq-table-wrap{overflow-x:auto}
+    .payreq-method{display:inline-block;padding:6px 10px;border-radius:16px;background:#F5E6CA;color:#6F4E37;font-weight:800;font-size:10px}
+    .payreq-action{display:flex;gap:8px;flex-wrap:wrap}
+    .payreq-action button{border:0;border-radius:18px;padding:9px 13px;font-size:11px;font-weight:800}
+    .payreq-approve{background:#4B3832;color:#FFFDF7}
+    .payreq-reject{background:#F7E5E1;color:#87483E}
+    .payreq-empty{padding:55px 20px;text-align:center;color:#8B7565}
+    @@media(max-width:650px){.payreq-page{width:calc(100% - 20px)}.payreq-table th,.payreq-table td{padding:13px}}
+</style>
+<div class="payreq-page">
+    <header class="payreq-hero">
+        <div class="payreq-kicker">Manual payment verification</div>
+        <h1 class="payreq-title">Payment Requests</h1>
+        <p class="payreq-copy">Review Cash and UPI subscription requests. Verify the cash collection or confirm the UPI credit in your bank/UPI app before approving. Continue only after the payment is actually received.</p>
+    </header>
+    @if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+    @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+    <section class="payreq-card">
+        @if (!Model.Any())
+        {
+            <div class="payreq-empty"><h3>No pending payment requests</h3><p>New Cash and UPI requests will appear here.</p></div>
+        }
+        else
+        {
+            <div class="payreq-table-wrap">
+                <table class="payreq-table">
+                    <thead><tr><th>Restaurant / Owner</th><th>Plan</th><th>Amount</th><th>Method</th><th>Requested</th><th>Action</th></tr></thead>
+                    <tbody>
+                    @foreach (var sub in Model)
+                    {
+                        <tr>
+                            <td><strong>@sub.Restaurant.Name</strong><br /><span class="text-muted">@sub.Restaurant.Email</span></td>
+                            <td>@sub.SubscriptionPlan.Name</td>
+                            <td><strong>₹@sub.Amount.ToString("N2")</strong></td>
+                            <td><span class="payreq-method">@sub.PaymentMethod</span></td>
+                            <td>@sub.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</td>
+                            <td>
+                                <div class="payreq-action">
+                                    <form asp-area="SuperAdmin" asp-controller="Subscription" asp-action="ApproveSubscription" method="post" onsubmit="return confirm('Have you verified the actual payment and want to activate this subscription?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@sub.Id" />
+                                        <button class="payreq-approve" type="submit">Verify & Activate</button>
+                                    </form>
+                                    <form asp-area="SuperAdmin" asp-controller="Subscription" asp-action="RejectPayment" method="post" onsubmit="return confirm('Reject this payment request?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@sub.Id" />
+                                        <button class="payreq-reject" type="submit">Reject</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

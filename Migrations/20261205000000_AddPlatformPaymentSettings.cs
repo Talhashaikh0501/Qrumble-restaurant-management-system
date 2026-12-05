@@ -23,10 +23,6 @@ namespace RestaurantQR.Migrations
                 },
                 constraints: table => table.PrimaryKey("PK_TDA_PlatformPaymentSettings", x => x.Id));
 
-            migrationBuilder.InsertData(
-                table: "TDA_PlatformPaymentSettings",
-                columns: new[] { "Id", "UpiQrImagePath", "UpdatedAt" },
-                values: new object[] { 1, null, new DateTime(2026, 12, 5, 0, 0, 0, DateTimeKind.Utc) });
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)

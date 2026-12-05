@@ -52,6 +52,21 @@ namespace RestaurantQR.Areas.SuperAdmin.Controllers
         // ALL RESTAURANT SUBSCRIPTIONS
         // =========================================================
 
+        public async Task<IActionResult> PaymentRequests()
+        {
+            var requests = await _context.Subscriptions
+                .Include(x => x.Restaurant)
+                .Include(x => x.SubscriptionPlan)
+                .Where(x => x.Status == SubscriptionStatus.Pending &&
+                            x.PaymentStatus == PaymentStatus.Pending &&
+                            (x.PaymentMethod == PaymentMethod.UPI || x.PaymentMethod == PaymentMethod.Cash))
+                .OrderBy(x => x.CreatedAt)
+                .ToListAsync();
+
+            return View(requests);
+        }
+
+
         public async Task<IActionResult> Subscriptions()
         {
             var subscriptions =
@@ -103,9 +118,11 @@ namespace RestaurantQR.Areas.SuperAdmin.Controllers
             // PAYMENT MUST BE COMPLETED
             // =====================================================
 
-            if (subscription.PaymentStatus != PaymentStatus.Paid &&
-                subscription.PaymentMethod != PaymentMethod.UPI &&
-                subscription.PaymentMethod != PaymentMethod.Cash)
+            if ((subscription.PaymentStatus != PaymentStatus.Paid &&
+                 subscription.PaymentStatus != PaymentStatus.Pending) ||
+                (subscription.PaymentMethod != PaymentMethod.UPI &&
+                 subscription.PaymentMethod != PaymentMethod.Cash &&
+                 subscription.PaymentStatus != PaymentStatus.Paid))
             {
                 TempData["Error"] = "This payment request cannot be approved.";
                 return RedirectToAction(nameof(Subscriptions));

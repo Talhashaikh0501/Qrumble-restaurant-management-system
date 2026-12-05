@@ -1187,6 +1187,11 @@
                             <option value="2">UPI</option>
                         </select>
 
+                        <div id="cashPaymentPanel" class="payment-info-item" style="display:none;margin-top:16px;">
+                            <strong>Cash payment</strong>
+                            <p style="margin:8px 0 0;">Pay ₹@Model.Amount.ToString("N0") to the Qrumble representative in your city. Continue to submit the request; your subscription will activate after the Super Admin confirms receipt.</p>
+                        </div>
+
                         <div id="upiQrPanel" class="payment-info-item" style="display:none;margin-top:16px;text-align:center;">
                             @if (ViewBag.UpiQrImagePath != null)
                             {
@@ -1369,7 +1374,11 @@
         (function () {
             const select = document.getElementById("paymentMethod");
             const panel = document.getElementById("upiQrPanel");
-            function refresh() { if (panel) panel.style.display = select && select.value === "2" ? "block" : "none"; }
+            const cashPanel = document.getElementById("cashPaymentPanel");
+            function refresh() {
+                if (panel) panel.style.display = select && select.value === "2" ? "block" : "none";
+                if (cashPanel) cashPanel.style.display = select && select.value === "3" ? "block" : "none";
+            }
             if (select) { select.addEventListener("change", refresh); refresh(); }
         })();
     </script>

@@ -642,6 +642,26 @@ namespace RestaurantQR.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RestaurantQR.Models.PlatformPaymentSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpiQrImagePath")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TDA_PlatformPaymentSettings", (string)null);
+                });
+
             modelBuilder.Entity("RestaurantQR.Models.SubscriptionReminderLog", b =>
                 {
                     b.Property<int>("Id")

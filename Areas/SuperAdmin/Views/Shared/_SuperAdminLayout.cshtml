@@ -35,6 +35,12 @@ currentController.Equals(
             StringComparison.OrdinalIgnoreCase
         );
 
+    var isPaymentSettings =
+        currentController.Equals(
+            "PaymentSettings",
+            StringComparison.OrdinalIgnoreCase
+        );
+
     var adminName =
         User.FindFirst("FullName")?.Value
         ?? User.Identity?.Name
@@ -1203,6 +1209,16 @@ currentController.Equals(
 
                 </span>
 
+            </a>
+
+
+            <a asp-area="SuperAdmin"
+               asp-controller="PaymentSettings"
+               asp-action="Index"
+               class="rq-master-link @(isPaymentSettings ? "active" : "")">
+                <span class="rq-master-icon">▣</span>
+                <span class="rq-master-link-name">Payment Settings</span>
+                <span class="rq-master-arrow">→</span>
             </a>
 
 

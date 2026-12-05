@@ -85,9 +85,16 @@ namespace RestaurantQR.Areas.SuperAdmin.Controllers
 
                 if (!string.IsNullOrWhiteSpace(oldPath) && oldPath.StartsWith("/uploads/payments/", StringComparison.OrdinalIgnoreCase))
                 {
-                    var oldFile = Path.Combine(_environment.WebRootPath, oldPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-                    if (System.IO.File.Exists(oldFile) && !string.Equals(oldFile, physicalPath, StringComparison.OrdinalIgnoreCase))
-                        System.IO.File.Delete(oldFile);
+                    try
+                    {
+                        var oldFile = Path.Combine(_environment.WebRootPath, oldPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+                        if (System.IO.File.Exists(oldFile) && !string.Equals(oldFile, physicalPath, StringComparison.OrdinalIgnoreCase))
+                            System.IO.File.Delete(oldFile);
+                    }
+                    catch (Exception cleanupException)
+                    {
+                        _logger.LogWarning(cleanupException, "The previous UPI QR image could not be removed.");
+                    }
                 }
 
                 TempData["Success"] = "UPI QR code uploaded successfully. It is saved for subscription checkout.";

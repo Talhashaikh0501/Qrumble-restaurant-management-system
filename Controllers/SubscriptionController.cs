@@ -139,6 +139,10 @@ namespace RestaurantQR.Controllers
         {
             if (!ModelState.IsValid)
             {
+                ViewBag.UpiQrImagePath = await _context.PlatformPaymentSettings
+                    .Where(x => x.Id == 1)
+                    .Select(x => x.UpiQrImagePath)
+                    .FirstOrDefaultAsync();
                 return View(model);
             }
 

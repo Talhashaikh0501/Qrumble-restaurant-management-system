@@ -1337,28 +1337,30 @@
            IMAGE PREVIEW
            ===================================================== */
 
-        const imageInput =
-            document.getElementById("imageInput");
+        const imageInput = /** @type {HTMLInputElement | null} */ (
+            document.getElementById("imageInput")
+        );
 
-        const previewContainer =
-            document.getElementById(
-                "imagePreviewContainer"
-            );
+        const previewContainer = /** @type {HTMLDivElement | null} */ (
+            document.getElementById("imagePreviewContainer")
+        );
 
-        const imagePreview =
-            document.getElementById(
-                "imagePreview"
-            );
+        const imagePreview = /** @type {HTMLImageElement | null} */ (
+            document.getElementById("imagePreview")
+        );
 
 
-        if (imageInput) {
+        if (imageInput && previewContainer && imagePreview) {
 
             imageInput.addEventListener(
                 "change",
                 function (event) {
 
-                    const file =
-                        event.target.files[0];
+                    const input = /** @type {HTMLInputElement} */ (
+                        event.currentTarget
+                    );
+
+                    const file = input.files?.[0];
 
                     if (file) {
 
@@ -1388,56 +1390,50 @@
            SERVING OPTIONS
            ===================================================== */
 
-        const optionsContainer =
-            document.getElementById(
-                "optionsContainer"
-            );
+        const optionsContainer = /** @type {HTMLDivElement | null} */ (
+            document.getElementById("optionsContainer")
+        );
 
-        const addOptionButton =
-            document.getElementById(
-                "addOptionButton"
-            );
+        const addOptionButton = /** @type {HTMLButtonElement | null} */ (
+            document.getElementById("addOptionButton")
+        );
 
-        const noOptionsMessage =
-            document.getElementById(
-                "noOptionsMessage"
-            );
+        const noOptionsMessage = /** @type {HTMLDivElement | null} */ (
+            document.getElementById("noOptionsMessage")
+        );
 
 
         function updateOptionIndexes() {
 
-            const rows =
-                optionsContainer.querySelectorAll(
-                    ".menu-option-row"
-                );
+            if (!optionsContainer) {
+                return;
+            }
+
+            const rows = /** @type {NodeListOf<HTMLDivElement>} */ (
+                optionsContainer.querySelectorAll(".menu-option-row")
+            );
 
 
             rows.forEach(function (row, index) {
 
-                row.dataset.index = index;
+                row.dataset.index = String(index);
 
 
-                const idInput =
-                    row.querySelector(
-                        'input[name$=".Id"]'
-                    );
+                const idInput = /** @type {HTMLInputElement | null} */ (
+                    row.querySelector('input[name$=".Id"]')
+                );
 
-                const orderInput =
-                    row.querySelector(
-                        ".display-order-input"
-                    );
+                const orderInput = /** @type {HTMLInputElement | null} */ (
+                    row.querySelector(".display-order-input")
+                );
 
-                const nameInput =
-                    row.querySelector(
-                        ".option-name"
-                    );
+                const nameInput = /** @type {HTMLInputElement | null} */ (
+                    row.querySelector(".option-name")
+                );
 
-                const priceInput =
-                    row.querySelector(
-                        ".option-price"
-                    );
-
-
+                const priceInput = /** @type {HTMLInputElement | null} */ (
+                    row.querySelector(".option-price")
+                );
 
 
                 if (idInput) {
@@ -1454,7 +1450,7 @@
                         `Options[${index}].DisplayOrder`;
 
                     orderInput.value =
-                        index + 1;
+                        String(index + 1);
 
                 }
 
@@ -1474,34 +1470,27 @@
 
                 }
 
-
-
-
             });
 
 
-            if (rows.length === 0) {
+            if (noOptionsMessage) {
 
                 noOptionsMessage.style.display =
-                    "block";
-
-            }
-            else {
-
-                noOptionsMessage.style.display =
-                    "none";
+                    rows.length === 0 ? "block" : "none";
 
             }
 
         }
 
 
+        /**
+         * @param {HTMLDivElement} row
+         */
         function attachRemoveButton(row) {
 
-            const button =
-                row.querySelector(
-                    ".remove-option"
-                );
+            const button = /** @type {HTMLButtonElement | null} */ (
+                row.querySelector(".remove-option")
+            );
 
 
             if (!button) {
@@ -1525,14 +1514,16 @@
 
         function createOptionRow() {
 
-            const index =
-                optionsContainer.querySelectorAll(
-                    ".menu-option-row"
-                ).length;
+            if (!optionsContainer) {
+                return;
+            }
+
+            const index = /** @type {NodeListOf<HTMLDivElement>} */ (
+                optionsContainer.querySelectorAll(".menu-option-row")
+            ).length;
 
 
-            const row =
-                document.createElement("div");
+            const row = document.createElement("div");
 
 
             row.className =
@@ -1589,9 +1580,6 @@
                 </div>
 
 
-
-
-
                 <button type="button"
                         class="remove-option">
 
@@ -1625,13 +1613,15 @@
         }
 
 
-        document
-            .querySelectorAll(".menu-option-row")
-            .forEach(function (row) {
+        const existingOptionRows = /** @type {NodeListOf<HTMLDivElement>} */ (
+            document.querySelectorAll(".menu-option-row")
+        );
 
-                attachRemoveButton(row);
+        existingOptionRows.forEach(function (row) {
 
-            });
+            attachRemoveButton(row);
+
+        });
 
 
         updateOptionIndexes();

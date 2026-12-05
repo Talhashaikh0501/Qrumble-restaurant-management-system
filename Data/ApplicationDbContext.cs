@@ -46,6 +46,9 @@ namespace RestaurantQR.Data
         public DbSet<Subscription> Subscriptions
             => Set<Subscription>();
 
+        public DbSet<PlatformPaymentSetting> PlatformPaymentSettings
+            => Set<PlatformPaymentSetting>();
+
 
         // =========================================================
         // SUBSCRIPTION REMINDER LOGS
@@ -92,6 +95,9 @@ namespace RestaurantQR.Data
 
             builder.Entity<Subscription>()
                 .ToTable("TDA_Subscriptions");
+
+            builder.Entity<PlatformPaymentSetting>()
+                .ToTable("TDA_PlatformPaymentSettings");
 
 
             // NEW

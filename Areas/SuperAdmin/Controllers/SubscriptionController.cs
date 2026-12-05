@@ -103,21 +103,16 @@ namespace RestaurantQR.Areas.SuperAdmin.Controllers
             // PAYMENT MUST BE COMPLETED
             // =====================================================
 
-            if (subscription.PaymentStatus !=
-                PaymentStatus.Paid)
+            if (subscription.PaymentStatus != PaymentStatus.Paid &&
+                subscription.PaymentMethod != PaymentMethod.UPI &&
+                subscription.PaymentMethod != PaymentMethod.Cash)
             {
-                TempData["Error"] =
-                    "This subscription cannot be approved because its payment has not been completed.";
-
-
-                return RedirectToAction(
-                    nameof(Subscriptions)
-                );
+                TempData["Error"] = "This payment request cannot be approved.";
+                return RedirectToAction(nameof(Subscriptions));
             }
 
 
-            // =====================================================
-            // ALREADY ACTIVE
+                        // ALREADY ACTIVE
             // =====================================================
 
             if (subscription.Status ==
@@ -205,8 +200,11 @@ namespace RestaurantQR.Areas.SuperAdmin.Controllers
             // days while waiting for approval.
             // =====================================================
 
-            var approvalDate =
-                DateTime.UtcNow.Date;
+            // Super Admin approval is the manual verification step for Cash/UPI.
+            subscription.PaymentStatus = PaymentStatus.Paid;
+            subscription.PaidAt = DateTime.UtcNow;
+
+            var approvalDate = DateTime.UtcNow.Date;
 
 
             subscription.Status =
@@ -357,6 +355,46 @@ namespace RestaurantQR.Areas.SuperAdmin.Controllers
             return RedirectToAction(
                 nameof(Subscriptions)
             );
+        }
+
+
+        // =========================================================
+        // REJECT CASH / UPI PAYMENT REQUEST
+        // =========================================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RejectPayment(int id, string? reason)
+        {
+            var subscription = await _context.Subscriptions
+                .Include(s => s.Restaurant)
+                .FirstOrDefaultAsync(s => s.Id == id);
+
+            if (subscription == null) return NotFound();
+
+            if (subscription.Status == SubscriptionStatus.Active ||
+                subscription.PaymentStatus == PaymentStatus.Paid)
+            {
+                TempData["Error"] = "An approved or paid subscription cannot be rejected.";
+                return RedirectToAction(nameof(Subscriptions));
+            }
+
+            subscription.PaymentStatus = PaymentStatus.Failed;
+            subscription.Status = SubscriptionStatus.Cancelled;
+            subscription.UpdatedAt = DateTime.UtcNow;
+            if (subscription.Restaurant != null)
+                subscription.Restaurant.IsActive = false;
+
+            await _context.SaveChangesAsync();
+            TempData["Success"] = $"Payment request for {subscription.Restaurant?.Name ?? "the restaurant"} was rejected.";
+
+            await NotifySuperAdminAnalyticsChangedAsync(
+                source: "SubscriptionPaymentRejected",
+                planId: subscription.SubscriptionPlanId,
+                restaurantId: subscription.RestaurantId,
+                subscriptionId: subscription.Id);
+
+            return RedirectToAction(nameof(Subscriptions));
         }
 
 

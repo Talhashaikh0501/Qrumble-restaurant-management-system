@@ -1039,6 +1039,33 @@
 
 
                 // -------------------------------------------------
+                // CUSTOMER ADDED MORE ITEMS TO AN EXISTING ORDER
+                // -------------------------------------------------
+
+                connection.on(
+                    "OrderItemsChanged",
+                    function (update) {
+                        const count = update && update.itemCount ? update.itemCount : "new";
+                        const orderNumber = update && update.orderNumber ? update.orderNumber : "an order";
+                        scheduleLiveRefresh(
+                            "Customer added " + count + " item(s) to " + orderNumber + " — updating live board..."
+                        );
+                    }
+                );
+
+                connection.on(
+                    "CustomerAddedItems",
+                    function (update) {
+                        const count = update && update.itemCount ? update.itemCount : "new";
+                        const orderNumber = update && update.orderNumber ? update.orderNumber : "an order";
+                        scheduleLiveRefresh(
+                            "Customer added " + count + " item(s) to " + orderNumber + " — updating live board..."
+                        );
+                    }
+                );
+
+
+                // -------------------------------------------------
                 // KITCHEN STATUS CHANGE
                 //
                 // This becomes active after the Kitchen controller

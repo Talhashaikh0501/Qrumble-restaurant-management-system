@@ -59,39 +59,6 @@ namespace RestaurantQR.Controllers
             }
 
             // =================================================
-            // CUSTOMER MUST ENTER DETAILS FIRST
-            // =================================================
-
-            var customer =
-                HttpContext.Session
-                    .GetObject<CustomerDetailsViewModel>(
-                        CustomerDetailsKey);
-
-            if (!table.Restaurant.MenuOnlyMode)
-            {
-                var customerIsValid =
-                    customer != null &&
-                    customer.RestaurantId ==
-                        table.RestaurantId &&
-                    customer.TableId ==
-                        table.Id &&
-                    !string.IsNullOrWhiteSpace(
-                        customer.CustomerName) &&
-                    !string.IsNullOrWhiteSpace(
-                        customer.CustomerPhone);
-
-                if (!customerIsValid)
-                {
-                    return RedirectToAction(
-                        nameof(CustomerDetails),
-                        new
-                        {
-                            id = table.QRToken
-                        });
-                }
-            }
-
-            // =================================================
             // LOAD RESTAURANT MENU
             // =================================================
 
@@ -214,9 +181,7 @@ namespace RestaurantQR.Controllers
                     TableNumber = table.TableNumber,
                     QRToken = table.QRToken,
 
-                    CustomerName = table.Restaurant.MenuOnlyMode
-                        ? string.Empty
-                        : customer?.CustomerName ?? string.Empty,
+                    CustomerName = string.Empty,
 
                     CartQuantity =
                         !table.Restaurant.MenuOnlyMode &&

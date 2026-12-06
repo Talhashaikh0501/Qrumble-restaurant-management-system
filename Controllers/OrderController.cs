@@ -446,11 +446,34 @@ namespace RestaurantQR.Controllers
 
             if (isAdditionalOrder)
             {
-                var itemsUpdate = new { orderId = order.Id, subtotal = order.Subtotal, tax = order.Tax, total = order.Total };
+                var addedItems = order.Items
+                    .TakeLast(cart.Items.Count)
+                    .Select(i => new
+                    {
+                        name = i.ItemName,
+                        optionName = i.OptionName,
+                        quantity = i.Quantity
+                    })
+                    .ToList();
+
+                var itemsUpdate = new
+                {
+                    orderId = order.Id,
+                    orderNumber = order.OrderNumber,
+                    tableNumber = cart.TableNumber,
+                    subtotal = order.Subtotal,
+                    tax = order.Tax,
+                    total = order.Total,
+                    addedItems,
+                    itemCount = addedItems.Sum(i => i.quantity)
+                };
+
                 await _orderHub.Clients.Group(OrderHub.GetOrderGroup(order.TrackingToken))
                     .SendAsync("OrderItemsChanged", itemsUpdate);
                 await _orderHub.Clients.Group(OrderHub.GetRestaurantGroup(order.RestaurantId))
                     .SendAsync("OrderItemsChanged", itemsUpdate);
+                await _orderHub.Clients.Group(OrderHub.GetRestaurantGroup(order.RestaurantId))
+                    .SendAsync("CustomerAddedItems", itemsUpdate);
             }
             else
             {

@@ -394,6 +394,54 @@
         text-transform: uppercase;
     }
 
+
+    .rq-customer-details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .rq-customer-field { min-width: 0; }
+
+    .rq-customer-label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--rq-espresso);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .rq-customer-input {
+        width: 100%;
+        min-height: 52px;
+        padding: 0 15px;
+        border: 1px solid rgba(111,78,55,.20);
+        border-radius: 13px;
+        outline: none;
+        background: #fff;
+        color: var(--rq-espresso);
+        font: inherit;
+        font-size: 13px;
+        transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .rq-customer-input:focus {
+        border-color: var(--rq-gold);
+        box-shadow: 0 0 0 3px rgba(184,137,77,.12);
+    }
+
+    .rq-customer-validation {
+        display: block;
+        margin-top: 6px;
+        color: var(--rq-danger);
+        font-size: 11px;
+    }
+
+    @@media (max-width: 600px) {
+        .rq-customer-details-grid { grid-template-columns: 1fr; gap: 12px; }
+    }
+
     .rq-note-group {
         position: relative;
         z-index: 2;
@@ -848,12 +896,37 @@
               method="post">
 
 
+            <div class="rq-customer-details-grid">
+                <div class="rq-customer-field">
+                    <label asp-for="CustomerName" class="rq-customer-label"></label>
+                    <input asp-for="CustomerName"
+                           class="rq-customer-input"
+                           placeholder="Enter your name"
+                           autocomplete="name"
+                           maxlength="80" />
+                    <span asp-validation-for="CustomerName" class="rq-customer-validation"></span>
+                </div>
+
+                <div class="rq-customer-field">
+                    <label asp-for="CustomerPhone" class="rq-customer-label"></label>
+                    <input asp-for="CustomerPhone"
+                           class="rq-customer-input"
+                           placeholder="98765 43210"
+                           type="tel"
+                           inputmode="tel"
+                           autocomplete="tel"
+                           maxlength="24" />
+                    <span asp-validation-for="CustomerPhone" class="rq-customer-validation"></span>
+                </div>
+            </div>
+
+
             <div class="rq-note-group">
 
                 <label asp-for="CustomerNote"
                        class="rq-note-label">
 
-                    Customer Note
+                    Special instructions (optional)
 
                 </label>
 

@@ -1,0 +1,218 @@
+@model RestaurantQR.ViewModels.EditKitchenUserViewModel
+
+@{
+    ViewData["Title"] = "Edit Kitchen Staff";
+}
+
+<style>
+    .staff-edit-page {
+        width: min(760px, calc(100% - 28px));
+        margin: 0 auto;
+        padding: 28px 0 70px;
+        color: #4b3832;
+    }
+
+    .staff-edit-card {
+        overflow: hidden;
+        border: 1px solid rgba(111,78,55,.15);
+        border-radius: 26px;
+        background: #fffdf7;
+        box-shadow: 0 22px 55px rgba(75,56,50,.11);
+    }
+
+    .staff-edit-header {
+        padding: 30px;
+        background: linear-gradient(135deg, #fffaf0, #f2e3cc);
+        border-bottom: 1px solid rgba(111,78,55,.12);
+    }
+
+    .staff-edit-eyebrow {
+        margin-bottom: 10px;
+        color: #9a7046;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    .staff-edit-title {
+        margin: 0;
+        color: #4b3832;
+        font-family: Georgia, serif;
+        font-size: clamp(32px, 5vw, 44px);
+        font-weight: 500;
+    }
+
+    .staff-edit-subtitle {
+        margin: 9px 0 0;
+        color: #806b5b;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .staff-edit-form {
+        display: grid;
+        gap: 19px;
+        padding: 30px;
+    }
+
+    .staff-edit-field label {
+        display: block;
+        margin-bottom: 8px;
+        color: #5b4032;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .staff-edit-field input {
+        width: 100%;
+        min-height: 48px;
+        padding: 0 14px;
+        border: 1px solid #ddcbb4;
+        border-radius: 12px;
+        outline: none;
+        background: #fffefa;
+        color: #3e2d25;
+        font-size: 14px;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .staff-edit-field input:focus {
+        border-color: #9b7049;
+        box-shadow: 0 0 0 3px rgba(184,137,77,.15);
+    }
+
+    .staff-edit-hint {
+        margin-top: 7px;
+        color: #8b7565;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .staff-edit-password {
+        padding: 18px;
+        border: 1px solid rgba(184,137,77,.25);
+        border-radius: 16px;
+        background: #fbf5e9;
+    }
+
+    .staff-edit-password-title {
+        margin: 0 0 5px;
+        color: #4b3832;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .staff-edit-validation {
+        color: #a13f35;
+        font-size: 12px;
+    }
+
+    .staff-edit-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 11px;
+        padding-top: 6px;
+    }
+
+    .staff-edit-btn {
+        min-height: 46px;
+        padding: 0 20px;
+        border: 1px solid transparent;
+        border-radius: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .staff-edit-btn-primary {
+        background: #4b3832;
+        color: #fffdf7;
+    }
+
+    .staff-edit-btn-primary:hover {
+        background: #352822;
+        color: #fffdf7;
+        transform: translateY(-1px);
+    }
+
+    .staff-edit-btn-secondary {
+        border-color: #d9c6ad;
+        background: #fffdf7;
+        color: #5b4032;
+    }
+
+    .staff-edit-btn-secondary:hover {
+        background: #f5ead8;
+        color: #4b3832;
+    }
+
+    @@media (max-width: 520px) {
+        .staff-edit-header,
+        .staff-edit-form {
+            padding: 22px 18px;
+        }
+
+        .staff-edit-actions {
+            flex-direction: column;
+        }
+
+        .staff-edit-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="staff-edit-page">
+    <section class="staff-edit-card">
+        <header class="staff-edit-header">
+            <div class="staff-edit-eyebrow">Restaurant Command · Team Management</div>
+            <h1 class="staff-edit-title">Edit Kitchen Staff</h1>
+            <p class="staff-edit-subtitle">Update this team member's name and login email. You can also set a new password when needed.</p>
+        </header>
+
+        <form asp-area="Admin" asp-controller="Staff" asp-action="Edit" method="post" class="staff-edit-form">
+            @Html.AntiForgeryToken()
+            <input asp-for="Id" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly" class="staff-edit-validation"></div>
+
+            <div class="staff-edit-field">
+                <label asp-for="FullName"></label>
+                <input asp-for="FullName" autocomplete="name" />
+                <span asp-validation-for="FullName" class="staff-edit-validation"></span>
+            </div>
+
+            <div class="staff-edit-field">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" type="email" autocomplete="username" />
+                <span asp-validation-for="Email" class="staff-edit-validation"></span>
+                <div class="staff-edit-hint">This email address is also used as the staff member's login username.</div>
+            </div>
+
+            <div class="staff-edit-password">
+                <h2 class="staff-edit-password-title">Change Password</h2>
+                <p class="staff-edit-hint">Leave this field empty to keep the current password. Enter a new password only when you want to change it.</p>
+                <div class="staff-edit-field">
+                    <label asp-for="NewPassword"></label>
+                    <input asp-for="NewPassword" type="password" autocomplete="new-password" placeholder="Enter a new password (optional)" />
+                    <span asp-validation-for="NewPassword" class="staff-edit-validation"></span>
+                </div>
+            </div>
+
+            <div class="staff-edit-actions">
+                <button type="submit" class="staff-edit-btn staff-edit-btn-primary">Save Changes</button>
+                <a asp-area="Admin" asp-controller="Staff" asp-action="Index" class="staff-edit-btn staff-edit-btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

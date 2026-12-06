@@ -138,6 +138,50 @@ namespace RestaurantQR.Areas.Admin.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CompleteOrder(int id)
+        {
+            var restaurantId = await GetRestaurantIdAsync();
+            if (restaurantId == null) return Forbid();
+
+            var order = await _context.Orders
+                .FirstOrDefaultAsync(o => o.Id == id && o.RestaurantId == restaurantId);
+
+            if (order == null) return NotFound();
+
+            // An admin can complete an order once it has been accepted.
+            // Pending orders must first pass through the acceptance step.
+            if (order.Status != OrderStatus.Accepted &&
+                order.Status != OrderStatus.Preparing &&
+                order.Status != OrderStatus.Ready)
+            {
+                TempData["Error"] = "Only accepted orders that are still in progress can be marked as completed.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            order.Status = OrderStatus.Completed;
+            order.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            var statusUpdate = new
+            {
+                orderId = order.Id,
+                status = order.Status.ToString()
+            };
+
+            await _orderHub.Clients
+                .Group(OrderHub.GetOrderGroup(order.TrackingToken))
+                .SendAsync("OrderStatusChanged", statusUpdate);
+
+            await _orderHub.Clients
+                .Group(OrderHub.GetRestaurantGroup(order.RestaurantId))
+                .SendAsync("OrderStatusChanged", statusUpdate);
+
+            TempData["Success"] = "Order marked as completed.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> RejectOrder(int id)
         {
             var restaurantId = await GetRestaurantIdAsync();

@@ -347,10 +347,10 @@ namespace RestaurantQR.Services
                         ownerName,
 
                     restaurantName:
-                        subscription.Restaurant.Name,
+                        restaurant.Name,
 
                     planName:
-                        subscription.SubscriptionPlan.Name,
+                        subscriptionPlan.Name,
 
                     daysRemaining:
                         daysRemaining,
@@ -410,6 +410,20 @@ namespace RestaurantQR.Services
             string ownerName,
             CancellationToken cancellationToken)
         {
+            var restaurant = subscription.Restaurant;
+            var subscriptionPlan = subscription.SubscriptionPlan;
+
+            if (restaurant == null || subscriptionPlan == null)
+            {
+                _logger.LogWarning(
+                    "Skipping expiry processing for Subscription {SubscriptionId} because its restaurant or subscription plan is missing.",
+                    subscription.Id
+                );
+
+                return;
+            }
+
+
             const string reminderType =
                 "Expired";
 
@@ -430,11 +444,8 @@ namespace RestaurantQR.Services
             // DISABLE RESTAURANT
             // =====================================================
 
-            if (subscription.Restaurant != null)
-            {
-                subscription.Restaurant.IsActive =
-                    false;
-            }
+            restaurant.IsActive =
+                false;
 
 
             // Save account deactivation FIRST.
@@ -492,10 +503,10 @@ namespace RestaurantQR.Services
                             ownerName,
 
                         restaurantName:
-                            subscription.Restaurant.Name,
+                            restaurant.Name,
 
                         planName:
-                            subscription.SubscriptionPlan.Name,
+                            subscriptionPlan.Name,
 
                         expiryDate:
                             subscription.EndDate

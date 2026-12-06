@@ -77,10 +77,17 @@ namespace RestaurantQR.Controllers
                     });
             }
 
+            var previousCustomer =
+                HttpContext.Session
+                    .GetObject<CustomerDetailsViewModel>(
+                        "RestaurantQR_CustomerDetails");
+
             var model =
                 new CheckoutViewModel
                 {
-                    Cart = cart
+                    Cart = cart,
+                    CustomerName = previousCustomer?.CustomerName ?? string.Empty,
+                    CustomerPhone = previousCustomer?.CustomerPhone ?? string.Empty
                 };
 
             return View(model);
@@ -136,6 +143,28 @@ namespace RestaurantQR.Controllers
                     "Checkout",
                     model);
             }
+
+            // =================================================
+            // VALIDATE CUSTOMER DETAILS AT CHECKOUT
+            // =================================================
+
+            var normalizedPhone = NormalizeCustomerPhone(model.CustomerPhone);
+
+            if (normalizedPhone == null)
+            {
+                ModelState.AddModelError(
+                    nameof(model.CustomerPhone),
+                    "Enter a valid phone number with 7 to 15 digits.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                model.Cart = cart;
+                return View("Checkout", model);
+            }
+
+            model.CustomerName = model.CustomerName.Trim();
+            model.CustomerPhone = normalizedPhone!;
 
             // =================================================
             // MENU ONLY MODE CHECK
@@ -199,13 +228,6 @@ namespace RestaurantQR.Controllers
                 HttpContext.Session.Id;
 
 
-            var customerDetails =
-                HttpContext.Session
-                    .GetObject<CustomerDetailsViewModel>(
-                        "RestaurantQR_CustomerDetails"
-                    );
-
-
             var order =
                 new Order
                 {
@@ -226,12 +248,10 @@ namespace RestaurantQR.Controllers
                         sessionId,
 
                     CustomerName =
-                        customerDetails?.CustomerName
-                        ?? "",
+                        model.CustomerName,
 
                     CustomerPhone =
-                        customerDetails?.CustomerPhone
-                        ?? "",
+                        model.CustomerPhone,
 
                     Status =
                         OrderStatus.Pending,
@@ -549,6 +569,22 @@ namespace RestaurantQR.Controllers
 
 
             return View(model);
+        }
+
+
+        private static string? NormalizeCustomerPhone(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return null;
+
+            var trimmed = value.Trim();
+            var hasLeadingPlus = trimmed.StartsWith('+');
+            var digits = new string(trimmed.Where(char.IsDigit).ToArray());
+
+            if (digits.Length < 7 || digits.Length > 15)
+                return null;
+
+            return hasLeadingPlus ? $"+{digits}" : digits;
         }
 
 

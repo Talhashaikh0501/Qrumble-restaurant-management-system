@@ -228,44 +228,40 @@ namespace RestaurantQR.Controllers
                 HttpContext.Session.Id;
 
 
-            var order =
-                new Order
+            var existingOrderId = HttpContext.Session.GetInt32("RestaurantQR_CurrentOrderId");
+            var order = existingOrderId.HasValue
+                ? await _context.Orders.Include(o => o.Items).FirstOrDefaultAsync(o =>
+                    o.Id == existingOrderId.Value &&
+                    o.CustomerSessionId == sessionId &&
+                    o.RestaurantId == cart.RestaurantId &&
+                    o.RestaurantTableId == cart.TableId &&
+                    o.Status != OrderStatus.Completed &&
+                    o.Status != OrderStatus.Cancelled)
+                : null;
+
+            var isAdditionalOrder = order != null;
+
+            if (existingOrderId.HasValue && !isAdditionalOrder)
+            {
+                HttpContext.Session.Remove("RestaurantQR_CurrentOrderId");
+            }
+
+            if (order == null)
+            {
+                order = new Order
                 {
-                    OrderNumber =
-                        GenerateOrderNumber(),
-
-                    TrackingToken =
-                        Guid.NewGuid()
-                            .ToString("N"),
-
-                    RestaurantId =
-                        cart.RestaurantId,
-
-                    RestaurantTableId =
-                        cart.TableId,
-
-                    CustomerSessionId =
-                        sessionId,
-
-                    CustomerName =
-                        model.CustomerName,
-
-                    CustomerPhone =
-                        model.CustomerPhone,
-
-                    Status =
-                        OrderStatus.Pending,
-
-                    CustomerNote =
-                        string.IsNullOrWhiteSpace(
-                            model.CustomerNote
-                        )
-                            ? null
-                            : model.CustomerNote.Trim(),
-
-                    CreatedAt =
-                        DateTime.UtcNow
+                    OrderNumber = GenerateOrderNumber(),
+                    TrackingToken = Guid.NewGuid().ToString("N"),
+                    RestaurantId = cart.RestaurantId,
+                    RestaurantTableId = cart.TableId,
+                    CustomerSessionId = sessionId,
+                    CustomerName = model.CustomerName,
+                    CustomerPhone = model.CustomerPhone,
+                    Status = OrderStatus.Pending,
+                    CustomerNote = string.IsNullOrWhiteSpace(model.CustomerNote) ? null : model.CustomerNote.Trim(),
+                    CreatedAt = DateTime.UtcNow
                 };
+            }
 
 
             decimal subtotal = 0;
@@ -403,29 +399,24 @@ namespace RestaurantQR.Controllers
             // TOTALS
             // =================================================
 
-            order.Subtotal =
-                subtotal;
-
-
-            // Tax is zero for now.
-
+            // Add the newly selected items to the existing order total.
+            order.Subtotal = decimal.Round(order.Subtotal + subtotal, 2);
+            // Tax is currently disabled for Qrumble.
             order.Tax = 0;
-
-
-            order.Total =
-                order.Subtotal +
-                order.Tax;
+            order.Total = decimal.Round(order.Subtotal + order.Tax, 2);
+            order.UpdatedAt = DateTime.UtcNow;
 
 
             // =================================================
             // SAVE ORDER
             // =================================================
 
-            _context.Orders.Add(order);
+            if (!isAdditionalOrder)
+            {
+                _context.Orders.Add(order);
+            }
 
-
-            await _context
-                .SaveChangesAsync();
+            await _context.SaveChangesAsync();
 
 
             // =================================================
@@ -442,23 +433,19 @@ namespace RestaurantQR.Controllers
             // NOTIFY KITCHEN / RESTAURANT ADMIN
             // =================================================
 
-            await _orderHub.Clients
-                .Group(
-                    OrderHub.GetRestaurantGroup(
-                        order.RestaurantId
-                    )
-                )
-                .SendAsync(
-                    "NewOrder",
-                    new
-                    {
-                        orderId =
-                            order.Id,
-
-                        orderNumber =
-                            order.OrderNumber
-                    }
-                );
+            if (isAdditionalOrder)
+            {
+                var itemsUpdate = new { orderId = order.Id, subtotal = order.Subtotal, tax = order.Tax, total = order.Total };
+                await _orderHub.Clients.Group(OrderHub.GetOrderGroup(order.TrackingToken))
+                    .SendAsync("OrderItemsChanged", itemsUpdate);
+                await _orderHub.Clients.Group(OrderHub.GetRestaurantGroup(order.RestaurantId))
+                    .SendAsync("OrderItemsChanged", itemsUpdate);
+            }
+            else
+            {
+                await _orderHub.Clients.Group(OrderHub.GetRestaurantGroup(order.RestaurantId))
+                    .SendAsync("NewOrder", new { orderId = order.Id, orderNumber = order.OrderNumber });
+            }
 
 
             // =================================================
@@ -505,13 +492,7 @@ namespace RestaurantQR.Controllers
                 .Remove(CartKey);
 
 
-            return RedirectToAction(
-                nameof(Confirmation),
-                new
-                {
-                    id = order.Id
-                }
-            );
+            return RedirectToAction(nameof(Confirmation), new { id = order.Id });
         }
 
 
@@ -566,6 +547,8 @@ namespace RestaurantQR.Controllers
                     TrackingToken =
                         order.TrackingToken
                 };
+
+            ViewBag.QRToken = order.RestaurantTable.QRToken;
 
 
             return View(model);

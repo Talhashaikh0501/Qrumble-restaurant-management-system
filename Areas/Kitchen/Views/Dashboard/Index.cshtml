@@ -819,10 +819,37 @@
             window.location.reload();
         });
 
-        connection.on("OrderItemsChanged", function (update) {
-            console.log("Order items changed:", update);
-            window.location.reload();
-        });
+        function showCustomerAddedNotice(update) {
+            let notice = document.getElementById("customerAddedItemsNotice");
+            if (!notice) {
+                notice = document.createElement("div");
+                notice.id = "customerAddedItemsNotice";
+                notice.style.cssText = "position:fixed;top:18px;right:18px;z-index:99999;max-width:420px;padding:16px 20px;border-radius:14px;background:#304b35;color:#fff;font:600 14px/1.5 Arial,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.2);";
+                document.body.appendChild(notice);
+            }
+
+            const items = Array.isArray(update.addedItems) ? update.addedItems : [];
+            const summary = items.map(function (item) {
+                return item.quantity + " × " + item.name + (item.optionName ? " (" + item.optionName + ")" : "");
+            }).join(", ");
+
+            notice.textContent = "CUSTOMER ADDED ITEMS · " + (update.orderNumber || "Order") +
+                (update.tableNumber ? " · Table " + update.tableNumber : "") +
+                (summary ? " · " + summary : "") + " · Updating kitchen orders…";
+        }
+
+        let itemUpdateTimer = null;
+        function handleCustomerItemsChanged(update) {
+            console.log("Customer added items:", update);
+            showCustomerAddedNotice(update);
+            if (itemUpdateTimer) window.clearTimeout(itemUpdateTimer);
+            itemUpdateTimer = window.setTimeout(function () {
+                window.location.reload();
+            }, 1600);
+        }
+
+        connection.on("OrderItemsChanged", handleCustomerItemsChanged);
+        connection.on("CustomerAddedItems", handleCustomerItemsChanged);
 
         connection.start()
             .then(function () {

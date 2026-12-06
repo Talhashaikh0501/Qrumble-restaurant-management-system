@@ -61,13 +61,6 @@ namespace RestaurantQR.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            if (await HasActiveCurrentOrderAsync())
-            {
-                return RedirectToAction(
-                    "TrackCurrentOrder",
-                    "Order");
-            }
-
             var cart = GetCart();
 
             // =================================================
@@ -105,13 +98,6 @@ namespace RestaurantQR.Controllers
             int optionId,
             string qrToken)
         {
-            if (await HasActiveCurrentOrderAsync())
-            {
-                return CartError(
-                    "You already have an active order. Please complete your current order before placing another order.",
-                    409);
-            }
-
             if (string.IsNullOrWhiteSpace(qrToken))
             {
                 return CartError(

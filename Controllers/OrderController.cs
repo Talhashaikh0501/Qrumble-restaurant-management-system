@@ -82,12 +82,23 @@ namespace RestaurantQR.Controllers
                     .GetObject<CustomerDetailsViewModel>(
                         "RestaurantQR_CustomerDetails");
 
+            var currentOrderId = HttpContext.Session.GetInt32("RestaurantQR_CurrentOrderId");
+            var currentOrder = currentOrderId.HasValue
+                ? await _context.Orders.AsNoTracking().FirstOrDefaultAsync(o =>
+                    o.Id == currentOrderId.Value &&
+                    o.CustomerSessionId == HttpContext.Session.Id &&
+                    o.RestaurantId == cart.RestaurantId &&
+                    o.RestaurantTableId == cart.TableId &&
+                    o.Status != OrderStatus.Completed &&
+                    o.Status != OrderStatus.Cancelled)
+                : null;
+
             var model =
                 new CheckoutViewModel
                 {
                     Cart = cart,
-                    CustomerName = previousCustomer?.CustomerName ?? string.Empty,
-                    CustomerPhone = previousCustomer?.CustomerPhone ?? string.Empty
+                    CustomerName = currentOrder?.CustomerName ?? previousCustomer?.CustomerName ?? string.Empty,
+                    CustomerPhone = currentOrder?.CustomerPhone ?? previousCustomer?.CustomerPhone ?? string.Empty
                 };
 
             return View(model);

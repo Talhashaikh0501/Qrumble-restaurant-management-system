@@ -140,7 +140,7 @@ namespace RestaurantQR.Controllers
             if (!ModelState.IsValid)
             {
                 ViewBag.UpiQrImagePath = await _context.PlatformPaymentSettings
-                    .Where(x => x.Id == 1)
+                    .OrderBy(x => x.Id)
                     .Select(x => x.UpiQrImagePath)
                     .FirstOrDefaultAsync();
                 return View(model);
@@ -188,14 +188,14 @@ namespace RestaurantQR.Controllers
             {
                 ModelState.AddModelError(nameof(model.PaymentMethod), "Please select Cash or UPI.");
                 ViewBag.UpiQrImagePath = await _context.PlatformPaymentSettings
-                    .Where(x => x.Id == 1)
+                    .OrderBy(x => x.Id)
                     .Select(x => x.UpiQrImagePath)
                     .FirstOrDefaultAsync();
                 return View(model);
             }
 
             var configuredQr = await _context.PlatformPaymentSettings
-                .Where(x => x.Id == 1)
+                .OrderBy(x => x.Id)
                 .Select(x => x.UpiQrImagePath)
                 .FirstOrDefaultAsync();
 

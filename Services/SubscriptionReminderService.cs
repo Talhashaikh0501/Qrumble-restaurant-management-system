@@ -347,10 +347,10 @@ namespace RestaurantQR.Services
                         ownerName,
 
                     restaurantName:
-                        restaurant.Name,
+                        subscription.Restaurant.Name,
 
                     planName:
-                        subscriptionPlan.Name,
+                        subscription.SubscriptionPlan.Name,
 
                     daysRemaining:
                         daysRemaining,

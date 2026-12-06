@@ -1644,6 +1644,18 @@
              Loaded automatically after Completed
              ================================================= -->
 
+        @if (!string.Equals(Model.Status, "Completed", StringComparison.OrdinalIgnoreCase) &&
+             !string.Equals(Model.Status, "Cancelled", StringComparison.OrdinalIgnoreCase) &&
+             !string.IsNullOrWhiteSpace(ViewBag.QRToken as string))
+        {
+            <div class="customer-add-more" style="text-align:center;margin:18px 0 24px;">
+                <a href="@Url.Action("Scan", "Menu", new { id = ViewBag.QRToken })"
+                   style="display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:14px;background:#6F4E37;color:#FFFDF7;text-decoration:none;font-weight:800;">
+                    + Add More Items
+                </a>
+            </div>
+        }
+
         <div id="invoice-container"></div>
 
 

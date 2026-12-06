@@ -122,8 +122,38 @@ namespace RestaurantQR.Controllers
                 plan.DurationDays;
 
 
+            // Load the platform QR image for the first checkout render as well.
+
+
+
+            ViewBag.UpiQrImagePath = await _context.PlatformPaymentSettings
+
+
+
+                .OrderBy(x => x.Id)
+
+
+
+                .Select(x => x.UpiQrImagePath)
+
+
+
+                .FirstOrDefaultAsync();
+
+
+
+            
+
+
+
             return View(
+
+
+
                 "PaymentCheckout",
+
+
+
                 model);
         }
 
@@ -137,12 +167,13 @@ namespace RestaurantQR.Controllers
         public async Task<IActionResult> PaymentCheckout(
             PurchaseSubscriptionViewModel model)
         {
+            // Load the QR setting before validation so every checkout re-render
+            // keeps the saved QR image available.
+
+ViewBag.UpiQrImagePath = configuredQr;
+
             if (!ModelState.IsValid)
             {
-                ViewBag.UpiQrImagePath = await _context.PlatformPaymentSettings
-                    .OrderBy(x => x.Id)
-                    .Select(x => x.UpiQrImagePath)
-                    .FirstOrDefaultAsync();
                 return View(model);
             }
 
@@ -187,10 +218,6 @@ namespace RestaurantQR.Controllers
                 model.PaymentMethod != PaymentMethod.Cash)
             {
                 ModelState.AddModelError(nameof(model.PaymentMethod), "Please select Cash or UPI.");
-                ViewBag.UpiQrImagePath = await _context.PlatformPaymentSettings
-                    .OrderBy(x => x.Id)
-                    .Select(x => x.UpiQrImagePath)
-                    .FirstOrDefaultAsync();
                 return View(model);
             }
 
@@ -204,7 +231,6 @@ namespace RestaurantQR.Controllers
             {
                 ModelState.AddModelError(nameof(model.PaymentMethod),
                     "UPI is not configured yet. Please choose Cash.");
-                ViewBag.UpiQrImagePath = null;
                 return View(model);
             }
 

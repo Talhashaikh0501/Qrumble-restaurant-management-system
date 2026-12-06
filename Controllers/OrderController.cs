@@ -468,10 +468,11 @@ namespace RestaurantQR.Controllers
                     itemCount = addedItems.Sum(i => i.quantity)
                 };
 
+                // Customer tracking receives the total update.
                 await _orderHub.Clients.Group(OrderHub.GetOrderGroup(order.TrackingToken))
                     .SendAsync("OrderItemsChanged", itemsUpdate);
-                await _orderHub.Clients.Group(OrderHub.GetRestaurantGroup(order.RestaurantId))
-                    .SendAsync("OrderItemsChanged", itemsUpdate);
+
+                // Admin and kitchen receive one explicit customer-added-items alert.
                 await _orderHub.Clients.Group(OrderHub.GetRestaurantGroup(order.RestaurantId))
                     .SendAsync("CustomerAddedItems", itemsUpdate);
             }

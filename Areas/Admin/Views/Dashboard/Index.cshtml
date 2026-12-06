@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Admin Dashboard";
+    var menuOnlyMode = Model?.MenuOnlyMode ?? false;
 }
 
 <style>
@@ -935,7 +936,7 @@
              QR ORDERING MODE
              ================================================= -->
 
-        <div class="rq-mode-card @(Model.MenuOnlyMode ? "rq-mode-active" : "")">
+        <div class="rq-mode-card @(menuOnlyMode ? "rq-mode-active" : "")">
 
             <div class="rq-mode-content">
 
@@ -945,7 +946,7 @@
 
                 <h3 class="rq-mode-title">
 
-                    @(Model.MenuOnlyMode
+                    @(menuOnlyMode
                                         ? "Menu Only Mode"
                                         : "Full QR Ordering")
 
@@ -953,7 +954,7 @@
 
                 <p class="rq-mode-description">
 
-                    @(Model.MenuOnlyMode
+                    @(menuOnlyMode
                                         ? "Customers scan the table QR and open the menu directly. They can browse the dishes and tell the waiter their order."
                                         : "Customers can scan the table QR, enter their details, browse the menu, add items to cart and place orders online.")
 
@@ -963,7 +964,7 @@
 
                     <span class="rq-mode-dot"></span>
 
-                    @(Model.MenuOnlyMode
+                    @(menuOnlyMode
                                         ? "Menu Only is Active"
                                         : "Online Ordering is Active")
 
@@ -983,7 +984,7 @@
 
                     <button type="submit" class="rq-mode-button">
 
-                        @(Model.MenuOnlyMode
+                        @(menuOnlyMode
                                                 ? "Enable Full Ordering"
                                                 : "Enable Menu Only")
 

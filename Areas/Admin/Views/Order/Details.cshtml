@@ -1113,3 +1113,51 @@
     </div>
 
 </div>
+
+@section Scripts {
+    <script src="~/lib/signalr/dist/browser/signalr.min.js"></script>
+    <script>
+        (function () {
+            const orderId = @Model.Id;
+            let updateTimer = null;
+
+            function showCustomerAddedNotice(update) {
+                let notice = document.getElementById("customerAddedItemsNotice");
+                if (!notice) {
+                    notice = document.createElement("div");
+                    notice.id = "customerAddedItemsNotice";
+                    notice.style.cssText = "position:fixed;top:18px;right:18px;z-index:99999;max-width:420px;padding:16px 20px;border-radius:14px;background:#304b35;color:#fff;font:600 14px/1.5 Arial,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.2);";
+                    document.body.appendChild(notice);
+                }
+
+                const items = Array.isArray(update.addedItems) ? update.addedItems : [];
+                const summary = items.map(function (item) {
+                    return item.quantity + " × " + item.name + (item.optionName ? " (" + item.optionName + ")" : "");
+                }).join(", ");
+
+                notice.textContent = "Customer added more items to this order" + (summary ? ": " + summary : ".") + " Updating order details…";
+            }
+
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl("/orderHub")
+                .withAutomaticReconnect()
+                .build();
+
+            function handleItemsChanged(update) {
+                if (!update || Number(update.orderId) !== orderId) return;
+                showCustomerAddedNotice(update);
+                if (updateTimer) window.clearTimeout(updateTimer);
+                updateTimer = window.setTimeout(function () {
+                    window.location.reload();
+                }, 1300);
+            }
+
+            connection.on("OrderItemsChanged", handleItemsChanged);
+            connection.on("CustomerAddedItems", handleItemsChanged);
+
+            connection.start().catch(function (error) {
+                console.error("Order detail live updates could not connect:", error);
+            });
+        })();
+    </script>
+}

@@ -306,9 +306,9 @@
 
     .staff-row {
         display: grid;
-        grid-template-columns: minmax(240px, 1.4fr) minmax(220px, 1fr) 150px;
+        grid-template-columns: minmax(220px, 1.3fr) minmax(190px, 1fr) auto auto;
         align-items: center;
-        gap: 18px;
+        gap: 16px;
         min-height: 88px;
         margin: 8px 0;
         padding: 14px 16px;
@@ -316,6 +316,64 @@
         border-radius: 20px;
         background: rgba(245,230,202,.28);
         transition: .25s ease;
+    }
+
+    .staff-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+
+    .staff-action-btn {
+        min-height: 36px;
+        padding: 0 13px;
+        border: 1px solid rgba(111,78,55,.2);
+        border-radius: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #fffaf2;
+        color: #563629;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: .2s ease;
+    }
+
+    .staff-action-btn:hover {
+        background: #563629;
+        border-color: #563629;
+        color: #fff;
+    }
+
+    .staff-delete-btn {
+        border-color: rgba(163,77,67,.25);
+        background: #fff7f5;
+        color: #a34d43;
+    }
+
+    .staff-delete-btn:hover {
+        border-color: #a34d43;
+        background: #a34d43;
+        color: #fff;
+    }
+
+    .staff-delete-form {
+        margin: 0;
+    }
+
+    .staff-error {
+        margin-bottom: 18px;
+        padding: 13px 16px;
+        border: 1px solid rgba(163,77,67,.25);
+        border-radius: 14px;
+        background: rgba(163,77,67,.08);
+        color: #963f36;
+        font-size: 12px;
+        font-weight: 700;
     }
 
 
@@ -545,6 +603,11 @@
             grid-template-columns: 1fr auto;
         }
 
+        .staff-actions {
+            grid-column: 1 / -1;
+            justify-content: flex-start;
+        }
+
         .staff-email {
             grid-column: 1;
         }
@@ -603,6 +666,20 @@
             grid-template-columns: 1fr;
             gap: 13px;
             padding: 15px;
+        }
+
+        .staff-actions {
+            grid-column: auto;
+            width: 100%;
+        }
+
+        .staff-action-btn,
+        .staff-delete-form {
+            flex: 1;
+        }
+
+        .staff-delete-form .staff-action-btn {
+            width: 100%;
         }
 
         .staff-email {
@@ -694,6 +771,11 @@
     <!-- =====================================================
          SUCCESS MESSAGE
          ===================================================== -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="staff-error">@TempData["Error"]</div>
+    }
+
     @if (TempData["Success"] != null)
     {
         <div class="staff-success">
@@ -872,6 +954,29 @@
 
                             Active Kitchen User
 
+                        </div>
+
+                        <!-- STAFF ACTIONS -->
+
+                        <div class="staff-actions">
+                            <a asp-area="Admin"
+                               asp-controller="Staff"
+                               asp-action="Edit"
+                               asp-route-id="@user.Id"
+                               class="staff-action-btn">
+                                Edit
+                            </a>
+
+                            <form asp-area="Admin"
+                                  asp-controller="Staff"
+                                  asp-action="Delete"
+                                  method="post"
+                                  class="staff-delete-form"
+                                  onsubmit="return confirm('Delete this kitchen staff account? They will no longer be able to sign in.');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@user.Id" />
+                                <button type="submit" class="staff-action-btn staff-delete-btn">Delete</button>
+                            </form>
                         </div>
 
                     </div>

@@ -9,7 +9,7 @@
         <div class="rq-container">
 
             <span class="rq-inner-eyebrow">
-                CONTACT RESTAURANTQR
+                CONTACT QRUMBLE
             </span>
 
             <h1>
@@ -19,7 +19,7 @@
 
             <p>
                 Have a question, need help or want to learn more
-                about RestaurantQR? We'd love to hear from you.
+                about Qrumble? We'd love to hear from you.
             </p>
 
         </div>
@@ -43,7 +43,7 @@
                     </h2>
 
                     <p>
-                        Whether you're exploring RestaurantQR,
+                        Whether you're exploring Qrumble,
                         already using the platform, or simply have
                         a question, send us a message.
                     </p>
@@ -87,10 +87,7 @@
 
                 <div class="rq-contact-form-wrapper rq-reveal">
 
-                    <form class="rq-contact-form"
-                          asp-controller="Home"
-                          asp-action="Contact"
-                          method="post">
+                    <form class="rq-contact-form" id="qrumbleContactForm">
 
                         <div class="rq-form-group">
 
@@ -161,6 +158,35 @@
                         </button>
 
                     </form>
+
+                    <script>
+                        document.getElementById("qrumbleContactForm").addEventListener("submit", function (event) {
+                            event.preventDefault();
+
+                            if (!this.reportValidity()) {
+                                return;
+                            }
+
+                            const name = document.getElementById("Name").value.trim();
+                            const email = document.getElementById("Email").value.trim();
+                            const subject = document.getElementById("Subject").value.trim();
+                            const issue = document.getElementById("Message").value.trim();
+
+                            const message = [
+                                "Hello Qrumble Support,",
+                                "",
+                                "I would like to contact you regarding:",
+                                issue,
+                                "",
+                                "Name: " + name,
+                                "Email: " + email,
+                                "Subject: " + (subject || "Not specified")
+                            ].join("\n");
+
+                            const whatsappUrl = "https://wa.me/917020041330?text=" + encodeURIComponent(message);
+                            window.location.href = whatsappUrl;
+                        });
+                    </script>
 
                 </div>
 

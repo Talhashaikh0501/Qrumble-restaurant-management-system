@@ -67,6 +67,85 @@ namespace RestaurantQR.Areas.SuperAdmin.Controllers
         }
 
 
+        // =========================================================
+        // RESTAURANT RENEWAL OVERVIEW
+        // =========================================================
+
+        public async Task<IActionResult> Renewals()
+        {
+            var today = DateTime.UtcNow.Date;
+
+            var restaurants = await _context.Restaurants
+                .AsNoTracking()
+                .OrderBy(r => r.Name)
+                .ToListAsync();
+
+            var subscriptions = await _context.Subscriptions
+                .AsNoTracking()
+                .Include(s => s.SubscriptionPlan)
+                .ToListAsync();
+
+            var latestSubscriptions = subscriptions
+                .GroupBy(s => s.RestaurantId)
+                .ToDictionary(
+                    group => group.Key,
+                    group => group
+                        .OrderByDescending(s => s.StartDate)
+                        .ThenByDescending(s => s.CreatedAt)
+                        .ThenByDescending(s => s.Id)
+                        .First()
+                );
+
+            var model = restaurants.Select(restaurant =>
+            {
+                latestSubscriptions.TryGetValue(
+                    restaurant.Id,
+                    out var subscription
+                );
+
+                var daysRemaining = subscription == null
+                    ? (int?)null
+                    : (subscription.EndDate.Date - today).Days;
+
+                var status = "No subscription";
+
+                if (subscription != null)
+                {
+                    if (subscription.Status == SubscriptionStatus.Cancelled)
+                        status = "Cancelled";
+                    else if (subscription.Status == SubscriptionStatus.Suspended)
+                        status = "Suspended";
+                    else if (subscription.PaymentStatus != PaymentStatus.Paid ||
+                             subscription.Status == SubscriptionStatus.Pending)
+                        status = "Pending";
+                    else if (subscription.EndDate.Date < today ||
+                             subscription.Status == SubscriptionStatus.Expired)
+                        status = "Expired";
+                    else if (subscription.Status == SubscriptionStatus.Active)
+                        status = "Active";
+                    else
+                        status = subscription.Status.ToString();
+                }
+
+                return new RestaurantRenewalViewModel
+                {
+                    RestaurantId = restaurant.Id,
+                    RestaurantName = restaurant.Name,
+                    Email = restaurant.Email,
+                    Phone = restaurant.Phone,
+                    IsRestaurantActive = restaurant.IsActive,
+                    PlanName = subscription?.SubscriptionPlan?.Name,
+                    EndDate = subscription?.EndDate,
+                    DaysRemaining = daysRemaining,
+                    SubscriptionStatus = status,
+                    PaymentStatus = subscription?.PaymentStatus.ToString()
+                };
+            }).ToList();
+
+            return View(model);
+        }
+
+
         public async Task<IActionResult> Subscriptions()
         {
             var subscriptions =

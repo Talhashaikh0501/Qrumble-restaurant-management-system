@@ -983,11 +983,22 @@
                             </div>
                         </div>
                     }
-                    else if (Model.Status == "Accepted")
+                    else if (Model.Status == "Accepted" ||
+                             Model.Status == "Preparing" ||
+                             Model.Status == "Ready")
                     {
                         <div class="order-action-panel">
-                            <h3>Order accepted</h3>
-                            <p class="mb-0 text-muted">This order is now available to kitchen staff for preparation.</p>
+                            <h3>Order in progress</h3>
+                            <p class="mb-3 text-muted">You can mark this order as completed when the customer has been served.</p>
+                            <form asp-area="Admin"
+                                  asp-controller="Order"
+                                  asp-action="CompleteOrder"
+                                  method="post"
+                                  onsubmit="return confirm('Mark this order as completed?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <button type="submit" class="order-action-btn">✓ Mark as completed</button>
+                            </form>
                         </div>
                     }
 

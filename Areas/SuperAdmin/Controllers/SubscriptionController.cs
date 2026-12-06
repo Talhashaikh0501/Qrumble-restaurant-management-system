@@ -6,6 +6,7 @@ using RestaurantQR.Data;
 using RestaurantQR.Hubs;
 using RestaurantQR.Models;
 using RestaurantQR.Services;
+using RestaurantQR.ViewModels;
 
 namespace RestaurantQR.Areas.SuperAdmin.Controllers
 {

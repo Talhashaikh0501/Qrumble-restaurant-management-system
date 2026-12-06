@@ -47,63 +47,6 @@
                 </p>
 
 
-                <!-- =================================================
-                     CUSTOMER DETAILS - FULL ORDERING System ONLY
-                ================================================== -->
-                @if (!Model.MenuOnlyMode)
-                {
-                    <div class="rq-menu-customer-row">
-
-                        <div class="rq-menu-customer">
-
-                            <span class="rq-menu-customer-icon">
-
-                                <svg viewBox="0 0 24 24"
-                                     fill="none"
-                                     aria-hidden="true">
-
-                                    <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"
-                                          stroke="currentColor"
-                                          stroke-width="1.7" />
-
-                                    <path d="M4.5 20c.8-3.5 3.3-5.3 7.5-5.3s6.7 1.8 7.5 5.3"
-                                          stroke="currentColor"
-                                          stroke-width="1.7"
-                                          stroke-linecap="round" />
-
-                                </svg>
-
-                            </span>
-
-
-                            <span class="rq-menu-customer-copy">
-
-                                <span class="rq-menu-customer-label">
-                                    Ordering for
-                                </span>
-
-                                <strong>
-                                    @Model.CustomerName
-                                </strong>
-
-                            </span>
-
-                        </div>
-
-
-                        <a asp-controller="Menu"
-                           asp-action="CustomerDetails"
-                           asp-route-id="@Model.QRToken"
-                           asp-route-change="true"
-                           class="rq-menu-change">
-
-                            Change
-
-                        </a>
-
-                    </div>
-                }
-
             </div>
 
         </div>

@@ -1013,9 +1013,7 @@
 
                                     <span class="restaurant-date">
 
-                                        @r.CreatedAt
-                                        .ToLocalTime()
-                                        .ToString("dd MMM yyyy")
+                                        @(r.CreatedAt.ToLocalTime().ToString("dd MMM yyyy"))
 
                                     </span>
 

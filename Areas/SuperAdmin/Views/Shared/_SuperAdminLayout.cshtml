@@ -29,11 +29,20 @@ currentController.Equals(
     StringComparison.OrdinalIgnoreCase
 );
 
+    var isRenewals =
+        currentController.Equals(
+            "Subscription",
+            StringComparison.OrdinalIgnoreCase
+        ) && currentAction.Equals(
+            "Renewals",
+            StringComparison.OrdinalIgnoreCase
+        );
+
     var isSubscription =
         currentController.Equals(
             "Subscription",
             StringComparison.OrdinalIgnoreCase
-        );
+        ) && !isRenewals;
 
     var isPaymentSettings =
         currentController.Equals(
@@ -1218,6 +1227,16 @@ currentController.Equals(
 
                 </span>
 
+            </a>
+
+
+            <a asp-area="SuperAdmin"
+               asp-controller="Subscription"
+               asp-action="Renewals"
+               class="rq-master-link @(isRenewals ? "active" : "")">
+                <span class="rq-master-icon">◷</span>
+                <span class="rq-master-link-name">Renewal Tracker</span>
+                <span class="rq-master-arrow">→</span>
             </a>
 
 

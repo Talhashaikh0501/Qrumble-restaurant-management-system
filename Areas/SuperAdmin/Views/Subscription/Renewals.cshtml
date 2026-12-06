@@ -1,0 +1,367 @@
+@model IEnumerable<RestaurantQR.ViewModels.RestaurantRenewalViewModel>
+
+@{
+    ViewData["Title"] = "Renewal Tracker";
+    var rows = Model?.ToList() ?? new List<RestaurantQR.ViewModels.RestaurantRenewalViewModel>();
+    var activeCount = rows.Count(x => x.SubscriptionStatus == "Active");
+    var expiringCount = rows.Count(x => x.SubscriptionStatus == "Active" && x.DaysRemaining <= 30 && x.DaysRemaining >= 0);
+    var expiredCount = rows.Count(x => x.SubscriptionStatus == "Expired");
+    var noSubscriptionCount = rows.Count(x => x.SubscriptionStatus == "No subscription");
+}
+
+<style>
+    .renewal-page {
+        --coffee: #6F4E37;
+        --espresso: #4B3832;
+        --deep: #352822;
+        --gold: #B8894D;
+        --muted: #8B7565;
+        --cream: #F5E6CA;
+        --white: #FFFDF7;
+        width: min(1240px, calc(100% - 40px));
+        margin: 0 auto;
+        color: var(--espresso);
+        animation: renewalFade .55s ease both;
+    }
+
+    .renewal-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 24px;
+        margin-bottom: 30px;
+    }
+
+    .renewal-eyebrow {
+        margin-bottom: 13px;
+        color: var(--coffee);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+    }
+
+    .renewal-title {
+        margin: 0;
+        color: var(--espresso);
+        font: 400 clamp(42px, 6vw, 68px)/1 Georgia, "Times New Roman", serif;
+        letter-spacing: -2px;
+    }
+
+    .renewal-title em { color: var(--coffee); }
+
+    .renewal-description {
+        max-width: 680px;
+        margin: 15px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .renewal-refresh {
+        flex: 0 0 auto;
+        padding: 13px 19px;
+        border: 0;
+        border-radius: 24px;
+        background: var(--espresso);
+        color: var(--white);
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .renewal-refresh:hover { background: var(--coffee); color: white; }
+
+    .renewal-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 13px;
+        margin-bottom: 22px;
+    }
+
+    .renewal-stat {
+        padding: 19px 21px;
+        border: 1px solid rgba(255,255,255,.9);
+        border-radius: 20px;
+        background: rgba(255,253,247,.72);
+        box-shadow: 0 12px 35px rgba(75,56,50,.06);
+    }
+
+    .renewal-stat span {
+        display: block;
+        color: var(--muted);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+
+    .renewal-stat strong {
+        display: block;
+        margin-top: 7px;
+        color: var(--espresso);
+        font: 400 31px Georgia, serif;
+    }
+
+    .renewal-panel {
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,.95);
+        border-radius: 25px;
+        background: rgba(255,253,247,.82);
+        box-shadow: 0 20px 55px rgba(75,56,50,.08);
+    }
+
+    .renewal-panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 22px 25px;
+        border-bottom: 1px solid rgba(75,56,50,.09);
+    }
+
+    .renewal-panel-head h2 {
+        margin: 0;
+        font: 400 23px Georgia, serif;
+    }
+
+    .renewal-panel-head p {
+        margin: 5px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .renewal-search {
+        width: min(290px, 100%);
+        min-height: 42px;
+        padding: 0 14px;
+        border: 1px solid rgba(111,78,55,.2);
+        border-radius: 22px;
+        outline: none;
+        background: white;
+        color: var(--espresso);
+        font-size: 12px;
+    }
+
+    .renewal-search:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184,137,77,.12); }
+
+    .renewal-table-wrap { overflow-x: auto; }
+
+    .renewal-table {
+        width: 100%;
+        min-width: 980px;
+        border-collapse: collapse;
+    }
+
+    .renewal-table th {
+        padding: 15px 17px;
+        background: rgba(245,230,202,.42);
+        color: #927C68;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 1.4px;
+        text-align: left;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .renewal-table td {
+        padding: 17px;
+        border-bottom: 1px solid rgba(75,56,50,.075);
+        color: var(--espresso);
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .renewal-table tr:last-child td { border-bottom: 0; }
+    .renewal-table tbody tr:hover td { background: rgba(220,199,170,.13); }
+
+    .renewal-name { display: block; font-weight: 800; font-size: 13px; }
+    .renewal-contact { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .renewal-plan { font-weight: 800; color: var(--coffee); }
+    .renewal-date { white-space: nowrap; color: var(--muted); }
+
+    .renewal-days {
+        display: inline-flex;
+        align-items: center;
+        min-height: 30px;
+        padding: 0 11px;
+        border-radius: 18px;
+        background: rgba(115,134,83,.12);
+        color: #5D7043;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .renewal-days.urgent { background: rgba(184,137,77,.16); color: #875D2D; }
+    .renewal-days.expired { background: rgba(154,90,80,.12); color: #8D5148; }
+    .renewal-days.none { background: rgba(111,78,55,.09); color: var(--muted); }
+
+    .renewal-status {
+        display: inline-flex;
+        padding: 7px 10px;
+        border-radius: 15px;
+        background: rgba(111,78,55,.09);
+        color: var(--coffee);
+        font-size: 9px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .renewal-status.active { background: rgba(115,134,83,.12); color: #5D7043; }
+    .renewal-status.expired, .renewal-status.cancelled, .renewal-status.suspended { background: rgba(154,90,80,.12); color: #8D5148; }
+
+    .renewal-call {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 34px;
+        padding: 0 13px;
+        border-radius: 18px;
+        background: var(--espresso);
+        color: white;
+        font-size: 10px;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .renewal-call:hover { background: var(--coffee); color: white; }
+    .renewal-call.disabled { background: #DCCFC0; color: #806D5C; pointer-events: none; }
+
+    .renewal-empty { padding: 48px 20px; color: var(--muted); text-align: center; }
+
+    @@keyframes renewalFade {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @@media (max-width: 800px) {
+        .renewal-hero { align-items: flex-start; flex-direction: column; }
+        .renewal-refresh { width: 100%; text-align: center; }
+        .renewal-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .renewal-panel-head { align-items: stretch; flex-direction: column; }
+        .renewal-search { width: 100%; }
+    }
+
+    @@media (max-width: 480px) {
+        .renewal-page { width: calc(100% - 22px); }
+        .renewal-stats { gap: 9px; }
+        .renewal-stat { padding: 15px; }
+        .renewal-stat strong { font-size: 26px; }
+        .renewal-title { font-size: 43px; }
+    }
+</style>
+
+<div class="renewal-page">
+    <section class="renewal-hero">
+        <div>
+            <div class="renewal-eyebrow">Customer Retention · Subscription Follow-up</div>
+            <h1 class="renewal-title">Renewal <em>Tracker.</em></h1>
+            <p class="renewal-description">
+                See every restaurant's current plan and subscription expiry at a glance.
+                Prioritize upcoming renewals and contact restaurant owners directly.
+            </p>
+        </div>
+        <a asp-area="SuperAdmin" asp-controller="Subscription" asp-action="Renewals" class="renewal-refresh">Refresh list ↻</a>
+    </section>
+
+    <section class="renewal-stats">
+        <div class="renewal-stat"><span>Total restaurants</span><strong>@rows.Count</strong></div>
+        <div class="renewal-stat"><span>Active subscriptions</span><strong>@activeCount</strong></div>
+        <div class="renewal-stat"><span>Expiring in 30 days</span><strong>@expiringCount</strong></div>
+        <div class="renewal-stat"><span>Expired subscriptions</span><strong>@expiredCount</strong></div>
+    </section>
+
+    <section class="renewal-panel">
+        <header class="renewal-panel-head">
+            <div>
+                <h2>Restaurant renewal list</h2>
+                <p>@noSubscriptionCount restaurant(s) currently have no subscription record.</p>
+            </div>
+            <input id="renewalSearch" class="renewal-search" type="search" placeholder="Search restaurant, plan or phone..." aria-label="Search renewal list" />
+        </header>
+
+        @if (rows.Count == 0)
+        {
+            <div class="renewal-empty">No restaurants have been registered yet.</div>
+        }
+        else
+        {
+            <div class="renewal-table-wrap">
+                <table class="renewal-table" id="renewalTable">
+                    <thead>
+                        <tr>
+                            <th>Restaurant & Contact</th>
+                            <th>Selected plan</th>
+                            <th>Expiry date</th>
+                            <th>Days remaining</th>
+                            <th>Subscription</th>
+                            <th>Call</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in rows)
+                    {
+                        var statusClass = item.SubscriptionStatus.ToLowerInvariant().Replace(" ", "-");
+                        var daysClass = item.DaysRemaining == null ? "none" : item.DaysRemaining < 0 ? "expired" : item.DaysRemaining <= 30 ? "urgent" : "";
+                        <tr>
+                            <td>
+                                <span class="renewal-name">@item.RestaurantName</span>
+                                <span class="renewal-contact">@(item.Phone ?? "No phone number") · @(item.Email ?? "No email")</span>
+                            </td>
+                            <td><span class="renewal-plan">@(item.PlanName ?? "—")</span></td>
+                            <td><span class="renewal-date">@(item.EndDate?.ToLocalTime().ToString("dd MMM yyyy") ?? "—")</span></td>
+                            <td>
+                                @if (item.DaysRemaining == null)
+                                {
+                                    <span class="renewal-days none">Not available</span>
+                                }
+                                else if (item.DaysRemaining < 0)
+                                {
+                                    <span class="renewal-days expired">Expired @Math.Abs(item.DaysRemaining.Value) day(s) ago</span>
+                                }
+                                else if (item.DaysRemaining == 0)
+                                {
+                                    <span class="renewal-days urgent">Expires today</span>
+                                }
+                                else
+                                {
+                                    <span class="renewal-days @daysClass">@item.DaysRemaining day(s)</span>
+                                }
+                            </td>
+                            <td><span class="renewal-status @statusClass">@item.SubscriptionStatus</span></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.Phone))
+                                {
+                                    <a class="renewal-call" href="tel:@item.Phone">Call now</a>
+                                }
+                                else
+                                {
+                                    <span class="renewal-call disabled">No number</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
+
+<script>
+    (() => {
+        const search = document.getElementById("renewalSearch");
+        const table = document.getElementById("renewalTable");
+        if (!search || !table) return;
+
+        search.addEventListener("input", () => {
+            const query = search.value.trim().toLowerCase();
+            table.querySelectorAll("tbody tr").forEach(row => {
+                row.hidden = !row.innerText.toLowerCase().includes(query);
+            });
+        });
+    })();
+</script>

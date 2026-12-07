@@ -1583,6 +1583,59 @@
         text-align: center;
         margin-top: 8px;
     }
+
+    .google-review-card {
+        display: none;
+        max-width: 650px;
+        margin: 22px auto 28px;
+        padding: 25px;
+        text-align: center;
+        border: 1px solid rgba(184,137,77,.24);
+        border-radius: 22px;
+        background: linear-gradient(135deg, #FFFDF7, #F5E6CA);
+        box-shadow: 0 16px 42px rgba(75,56,50,.10);
+        animation: completionMessage .6s ease both;
+    }
+    .order-confirmation-page.order-completed .google-review-card {
+        display: block;
+    }
+    .google-review-card h2 {
+        margin: 0 0 9px;
+        color: #4B3832;
+        font: 400 27px Georgia,serif;
+    }
+    .google-review-card p {
+        margin: 0 auto 17px;
+        color: #8B7565;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+    .google-review-stars {
+        margin-bottom: 15px;
+        color: #D99B2B;
+        font-size: 25px;
+        letter-spacing: 4px;
+    }
+    .google-review-button {
+        display: inline-flex;
+        min-height: 48px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 22px;
+        border-radius: 13px;
+        background: #4285F4;
+        color: #fff !important;
+        font-size: 13px;
+        font-weight: 800;
+        text-decoration: none !important;
+        box-shadow: 0 9px 22px rgba(66,133,244,.22);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .google-review-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 26px rgba(66,133,244,.28);
+    }
+
 </style>
 
 
@@ -1638,6 +1691,22 @@
 
         </div>
 
+
+
+        @if (Model.GoogleReviewEnabled && !string.IsNullOrWhiteSpace(Model.GoogleReviewUrl))
+        {
+            <div class="google-review-card" id="google-review-card">
+                <div class="google-review-stars" aria-label="Google reviews">★★★★★</div>
+                <h2>Enjoyed your experience?</h2>
+                <p>Thank you for dining with us. Your honest feedback helps this restaurant improve and grow.</p>
+                <a class="google-review-button"
+                   href="@Model.GoogleReviewUrl"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Review us on Google
+                </a>
+            </div>
+        }
 
         <!-- =================================================
              CUSTOMER INVOICE

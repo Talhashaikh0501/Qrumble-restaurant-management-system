@@ -545,6 +545,7 @@ namespace RestaurantQR.Controllers
 
             var order =
                 await _context.Orders
+                    .Include(o => o.Restaurant)
                     .Include(o =>
                         o.RestaurantTable)
                     .FirstOrDefaultAsync(o =>
@@ -580,7 +581,14 @@ namespace RestaurantQR.Controllers
                             .ToString(),
 
                     TrackingToken =
-                        order.TrackingToken
+                        order.TrackingToken,
+
+                    GoogleReviewEnabled =
+                        order.Restaurant.GoogleReviewEnabled &&
+                        !string.IsNullOrWhiteSpace(order.Restaurant.GoogleReviewUrl),
+
+                    GoogleReviewUrl =
+                        order.Restaurant.GoogleReviewUrl
                 };
 
             ViewBag.QRToken = order.RestaurantTable.QRToken;
@@ -645,6 +653,7 @@ namespace RestaurantQR.Controllers
 
             var order =
                 await _context.Orders
+                    .Include(o => o.Restaurant)
                     .Include(o =>
                         o.RestaurantTable)
                     .FirstOrDefaultAsync(o =>
@@ -688,7 +697,14 @@ namespace RestaurantQR.Controllers
                             .ToString(),
 
                     TrackingToken =
-                        order.TrackingToken
+                        order.TrackingToken,
+
+                    GoogleReviewEnabled =
+                        order.Restaurant.GoogleReviewEnabled &&
+                        !string.IsNullOrWhiteSpace(order.Restaurant.GoogleReviewUrl),
+
+                    GoogleReviewUrl =
+                        order.Restaurant.GoogleReviewUrl
                 };
 
 

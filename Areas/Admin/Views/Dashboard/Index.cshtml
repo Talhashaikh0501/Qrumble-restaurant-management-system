@@ -1350,7 +1350,7 @@
     
         <section class="google-review-settings">
             <h2>Google Review Invitations</h2>
-            <p>Choose whether customers of <strong>@Model.Name</strong> should see a Google review invitation after their order is completed. This setting affects only your restaurant.</p>
+            <p>Choose whether customers of <strong>@(Model?.Name ?? "your restaurant")</strong> should see a Google review invitation after their order is completed. This setting affects only your restaurant.</p>
 
             @if (TempData["GoogleReviewSuccess"] != null)
             {
@@ -1364,12 +1364,12 @@
             <form asp-area="Admin" asp-controller="Dashboard" asp-action="SaveGoogleReviewSettings" method="post">
                 @Html.AntiForgeryToken()
                 <label class="google-review-toggle">
-                    <input type="checkbox" name="googleReviewEnabled" value="true" @(Model.GoogleReviewEnabled ? "checked" : "") />
+                    <input type="checkbox" name="googleReviewEnabled" value="true" @((Model?.GoogleReviewEnabled ?? false) ? "checked" : "") />
                     Enable Google review invitation after order completion
                 </label>
 
                 <label for="googleReviewUrl" style="display:block;margin:16px 0 8px;font-weight:700;color:var(--espresso);">Your restaurant's Google review link</label>
-                <input id="googleReviewUrl" type="url" name="googleReviewUrl" value="@Model.GoogleReviewUrl" placeholder="https://g.page/r/your-review-link" />
+                <input id="googleReviewUrl" type="url" name="googleReviewUrl" value="@(Model?.GoogleReviewUrl ?? string.Empty)" placeholder="https://g.page/r/your-review-link" />
                 <p style="margin-top:8px;">Customers will be sent directly to this link. Add your Google review link before turning the feature on.</p>
 
                 <button type="submit">Save review settings</button>

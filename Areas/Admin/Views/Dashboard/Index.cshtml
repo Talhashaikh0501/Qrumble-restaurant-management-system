@@ -860,6 +860,53 @@
         }
     }
 
+
+    .google-review-settings {
+        margin: 34px 0 10px;
+        padding: 28px;
+        border: 1px solid rgba(111,78,55,.16);
+        border-radius: 24px;
+        background: rgba(255,253,247,.88);
+        box-shadow: 0 16px 42px rgba(75,56,50,.09);
+    }
+    .google-review-settings h2 {
+        margin: 0 0 8px;
+        color: var(--espresso);
+        font: 400 28px Georgia,serif;
+    }
+    .google-review-settings p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.65;
+    }
+    .google-review-settings input[type=url] {
+        width: 100%;
+        min-height: 48px;
+        padding: 0 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        color: var(--espresso);
+    }
+    .google-review-settings button {
+        min-height: 44px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--espresso);
+        color: var(--white);
+        font-weight: 700;
+    }
+    .google-review-toggle {
+        display:flex;
+        align-items:center;
+        gap:10px;
+        margin:16px 0;
+        color:var(--espresso);
+        font-weight:700;
+    }
+    .google-review-feedback { margin: 12px 0; font-weight:700; }
+
 </style>
 
 
@@ -1300,7 +1347,36 @@
 
         </section>
 
-    </main>
+    
+        <section class="google-review-settings">
+            <h2>Google Review Invitations</h2>
+            <p>Choose whether customers of <strong>@Model.Name</strong> should see a Google review invitation after their order is completed. This setting affects only your restaurant.</p>
+
+            @if (TempData["GoogleReviewSuccess"] != null)
+            {
+                <div class="google-review-feedback" style="color:#53683B;">@TempData["GoogleReviewSuccess"]</div>
+            }
+            @if (TempData["GoogleReviewError"] != null)
+            {
+                <div class="google-review-feedback" style="color:#A33B2B;">@TempData["GoogleReviewError"]</div>
+            }
+
+            <form asp-area="Admin" asp-controller="Dashboard" asp-action="SaveGoogleReviewSettings" method="post">
+                @Html.AntiForgeryToken()
+                <label class="google-review-toggle">
+                    <input type="checkbox" name="googleReviewEnabled" value="true" @(Model.GoogleReviewEnabled ? "checked" : "") />
+                    Enable Google review invitation after order completion
+                </label>
+
+                <label for="googleReviewUrl" style="display:block;margin:16px 0 8px;font-weight:700;color:var(--espresso);">Your restaurant's Google review link</label>
+                <input id="googleReviewUrl" type="url" name="googleReviewUrl" value="@Model.GoogleReviewUrl" placeholder="https://g.page/r/your-review-link" />
+                <p style="margin-top:8px;">Customers will be sent directly to this link. Add your Google review link before turning the feature on.</p>
+
+                <button type="submit">Save review settings</button>
+            </form>
+        </section>
+
+</main>
 
 
     <!-- =====================================================

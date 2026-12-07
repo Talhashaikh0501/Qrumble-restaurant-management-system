@@ -13,5 +13,9 @@
         public string Status { get; set; } = string.Empty;
 
         public string TrackingToken { get; set; } = string.Empty;
+
+        public bool GoogleReviewEnabled { get; set; }
+
+        public string? GoogleReviewUrl { get; set; }
     }
 }

@@ -50,6 +50,12 @@ currentController.Equals(
             StringComparison.OrdinalIgnoreCase
         );
 
+    var isAccount =
+        currentController.Equals(
+            "Account",
+            StringComparison.OrdinalIgnoreCase
+        );
+
     var isPaymentRequests =
         currentController.Equals(
             "Subscription",
@@ -1256,6 +1262,15 @@ currentController.Equals(
                class="rq-master-link @(isPaymentSettings ? "active" : "")">
                 <span class="rq-master-icon">▣</span>
                 <span class="rq-master-link-name">Payment Settings</span>
+                <span class="rq-master-arrow">→</span>
+            </a>
+
+            <a asp-area="SuperAdmin"
+               asp-controller="Account"
+               asp-action="Index"
+               class="rq-master-link @(isAccount ? "active" : "")">
+                <span class="rq-master-icon">♙</span>
+                <span class="rq-master-link-name">My Account</span>
                 <span class="rq-master-arrow">→</span>
             </a>
 

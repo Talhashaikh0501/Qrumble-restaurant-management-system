@@ -35,10 +35,32 @@ namespace RestaurantQR.Areas.Admin.Controllers
             var user = await _userManager.GetUserAsync(User);
             return user?.RestaurantId;
         }
+
         private string GetMenuUrl(string qrToken)
         {
-            var baseUrl = $"{Request.Scheme}://{Request.Host}";
-            return $"{baseUrl}/Menu/Scan/{qrToken}";
+            var publicBaseUrl = _configuration["PublicBaseUrl"];
+
+            if (!string.IsNullOrWhiteSpace(publicBaseUrl))
+            {
+                if (!Uri.TryCreate(
+                        publicBaseUrl.Trim(),
+                        UriKind.Absolute,
+                        out var publicUri) ||
+                    publicUri.Scheme != Uri.UriSchemeHttps ||
+                    !string.IsNullOrEmpty(publicUri.UserInfo) ||
+                    !string.IsNullOrEmpty(publicUri.Query) ||
+                    !string.IsNullOrEmpty(publicUri.Fragment) ||
+                    publicUri.AbsolutePath != "/")
+                {
+                    throw new InvalidOperationException(
+                        "PublicBaseUrl must be a valid HTTPS origin, for example https://your-domain.com.");
+                }
+
+                return $"{publicUri.GetLeftPart(UriPartial.Authority)}/Menu/Scan/{qrToken}";
+            }
+
+            // Local development fallback: preserve the existing local QR workflow.
+            return $"{Request.Scheme}://{Request.Host}/Menu/Scan/{qrToken}";
         }
 
         // -------------------------------------------------
@@ -265,14 +287,7 @@ namespace RestaurantQR.Areas.Admin.Controllers
                 return NotFound();
             }
 
-            var menuUrl =
-                GetMenuUrl(table.QRToken);
-
-            if (string.IsNullOrWhiteSpace(menuUrl))
-            {
-                return BadRequest(
-                    "PublicBaseUrl is not configured.");
-            }
+            var menuUrl = GetMenuUrl(table.QRToken);
 
             var qrBytes =
                 _qrCodeService.GenerateQRCode(menuUrl);
@@ -307,14 +322,7 @@ namespace RestaurantQR.Areas.Admin.Controllers
                 return NotFound();
             }
 
-            var menuUrl =
-                GetMenuUrl(table.QRToken);
-
-            if (string.IsNullOrWhiteSpace(menuUrl))
-            {
-                return BadRequest(
-                    "PublicBaseUrl is not configured.");
-            }
+            var menuUrl = GetMenuUrl(table.QRToken);
 
             var qrBytes =
                 _qrCodeService.GenerateQRCode(menuUrl);

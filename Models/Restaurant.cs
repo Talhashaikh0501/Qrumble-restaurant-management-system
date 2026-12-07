@@ -38,5 +38,10 @@ namespace RestaurantQR.Models
     = new List<Subscription>();
 
         public bool MenuOnlyMode { get; set; } = false;
+
+        public bool GoogleReviewEnabled { get; set; } = false;
+
+        [MaxLength(1000)]
+        public string? GoogleReviewUrl { get; set; }
     }
 }

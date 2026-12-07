@@ -1,0 +1,259 @@
+@model RestaurantQR.ViewModels.SuperAdminAccountViewModel
+
+@{
+    ViewData["Title"] = "My Account";
+    Layout = "~/Areas/SuperAdmin/Views/Shared/_SuperAdminLayout.cshtml";
+}
+
+<style>
+    .sa-account-page {
+        width: min(980px, calc(100% - 36px));
+        margin: 0 auto;
+        color: #4B3832;
+    }
+
+    .sa-account-heading {
+        margin-bottom: 28px;
+    }
+
+    .sa-account-eyebrow {
+        color: #8B7565;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+    }
+
+    .sa-account-heading h1 {
+        margin: 8px 0;
+        color: #352822;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(28px, 4vw, 40px);
+    }
+
+    .sa-account-heading p {
+        margin: 0;
+        color: #8B7565;
+    }
+
+    .sa-account-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .sa-account-card {
+        padding: 28px;
+        border: 1px solid rgba(111, 78, 55, .15);
+        border-radius: 22px;
+        background: rgba(255, 253, 247, .94);
+        box-shadow: 0 16px 40px rgba(75, 56, 50, .08);
+    }
+
+    .sa-account-card h2 {
+        margin: 0 0 8px;
+        color: #352822;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 23px;
+    }
+
+    .sa-account-card > p {
+        min-height: 42px;
+        margin-bottom: 22px;
+        color: #8B7565;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .sa-account-label {
+        display: block;
+        margin: 15px 0 7px;
+        color: #6F4E37;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .sa-account-input {
+        width: 100%;
+        min-height: 46px;
+        padding: 11px 13px;
+        border: 1px solid #DCC7AA;
+        border-radius: 11px;
+        outline: none;
+        background: #FFFDF7;
+        color: #352822;
+    }
+
+    .sa-account-input:focus {
+        border-color: #8B633F;
+        box-shadow: 0 0 0 3px rgba(184, 137, 77, .15);
+    }
+
+    .sa-account-button {
+        width: 100%;
+        min-height: 47px;
+        margin-top: 22px;
+        border: 0;
+        border-radius: 12px;
+        background: #4B3832;
+        color: #FFFDF7;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background .2s ease, transform .2s ease;
+    }
+
+    .sa-account-button:hover {
+        transform: translateY(-1px);
+        background: #6F4E37;
+    }
+
+    .sa-account-alert {
+        margin-bottom: 20px;
+        padding: 13px 16px;
+        border-radius: 12px;
+        font-size: 14px;
+    }
+
+    .sa-account-alert.success {
+        border: 1px solid #b8d8c0;
+        background: #edf7ef;
+        color: #245b32;
+    }
+
+    .sa-account-alert.error {
+        border: 1px solid #e5b9b3;
+        background: #fff0ee;
+        color: #8b2e25;
+    }
+
+    .sa-account-note {
+        margin-top: 20px;
+        padding: 15px 17px;
+        border: 1px solid rgba(184, 137, 77, .25);
+        border-radius: 14px;
+        background: rgba(245, 230, 202, .45);
+        color: #6F4E37;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    @@media (max-width: 760px) {
+        .sa-account-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .sa-account-card {
+            padding: 22px;
+        }
+
+        .sa-account-card > p {
+            min-height: 0;
+        }
+    }
+</style>
+
+<div class="sa-account-page">
+    <header class="sa-account-heading">
+        <div class="sa-account-eyebrow">Platform security</div>
+        <h1>My Account</h1>
+        <p>Manage the email address and password used to access your Qrumble SuperAdmin account.</p>
+    </header>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="sa-account-alert success" role="status">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="sa-account-alert error" role="alert">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="sa-account-grid">
+        <section class="sa-account-card">
+            <h2>Change login email</h2>
+            <p>Your email address is also your SuperAdmin login ID.</p>
+
+            <form asp-area="SuperAdmin"
+                  asp-controller="Account"
+                  asp-action="UpdateEmail"
+                  method="post">
+                @Html.AntiForgeryToken()
+
+                <label class="sa-account-label" for="currentEmail">Current email</label>
+                <input class="sa-account-input"
+                       id="currentEmail"
+                       value="@Model.CurrentEmail"
+                       type="email"
+                       readonly />
+
+                <label class="sa-account-label" for="newEmail">New email address</label>
+                <input class="sa-account-input"
+                       id="newEmail"
+                       name="newEmail"
+                       type="email"
+                       autocomplete="email"
+                       maxlength="256"
+                       required />
+
+                <label class="sa-account-label" for="emailCurrentPassword">Confirm current password</label>
+                <input class="sa-account-input"
+                       id="emailCurrentPassword"
+                       name="currentPassword"
+                       type="password"
+                       autocomplete="current-password"
+                       required />
+
+                <button class="sa-account-button" type="submit">Update email address</button>
+            </form>
+        </section>
+
+        <section class="sa-account-card">
+            <h2>Change password</h2>
+            <p>Choose a strong password that you do not use on other websites.</p>
+
+            <form asp-area="SuperAdmin"
+                  asp-controller="Account"
+                  asp-action="ChangePassword"
+                  method="post">
+                @Html.AntiForgeryToken()
+
+                <label class="sa-account-label" for="passwordCurrentPassword">Current password</label>
+                <input class="sa-account-input"
+                       id="passwordCurrentPassword"
+                       name="currentPassword"
+                       type="password"
+                       autocomplete="current-password"
+                       required />
+
+                <label class="sa-account-label" for="newPassword">New password</label>
+                <input class="sa-account-input"
+                       id="newPassword"
+                       name="newPassword"
+                       type="password"
+                       autocomplete="new-password"
+                       minlength="6"
+                       required />
+
+                <label class="sa-account-label" for="confirmPassword">Confirm new password</label>
+                <input class="sa-account-input"
+                       id="confirmPassword"
+                       name="confirmPassword"
+                       type="password"
+                       autocomplete="new-password"
+                       minlength="6"
+                       required />
+
+                <button class="sa-account-button" type="submit">Change password</button>
+            </form>
+        </section>
+    </div>
+
+    <div class="sa-account-note">
+        For your protection, each change requires your current password. Your SuperAdmin role, restaurant records and platform data will remain unchanged.
+    </div>
+</div>

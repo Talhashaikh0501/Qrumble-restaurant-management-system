@@ -67,5 +67,49 @@ namespace RestaurantQR.Areas.Admin.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+        
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveGoogleReviewSettings(bool googleReviewEnabled, string? googleReviewUrl)
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null || user.RestaurantId == null)
+            {
+                return Forbid();
+            }
+
+            var restaurant = await _context.Restaurants
+                .FirstOrDefaultAsync(r => r.Id == user.RestaurantId.Value);
+
+            if (restaurant == null)
+            {
+                return NotFound();
+            }
+
+            var reviewUrl = googleReviewUrl?.Trim();
+
+            if (googleReviewEnabled)
+            {
+                if (string.IsNullOrWhiteSpace(reviewUrl) ||
+                    !Uri.TryCreate(reviewUrl, UriKind.Absolute, out var parsedUrl) ||
+                    (parsedUrl.Scheme != Uri.UriSchemeHttp && parsedUrl.Scheme != Uri.UriSchemeHttps))
+                {
+                    TempData["GoogleReviewError"] = "Enter a valid Google review link before enabling review invitations.";
+                    return RedirectToAction(nameof(Index));
+                }
+            }
+
+            restaurant.GoogleReviewEnabled = googleReviewEnabled;
+            restaurant.GoogleReviewUrl = string.IsNullOrWhiteSpace(reviewUrl) ? null : reviewUrl;
+
+            await _context.SaveChangesAsync();
+
+            TempData["GoogleReviewSuccess"] = googleReviewEnabled
+                ? "Google review invitations are now enabled."
+                : "Google review invitations are now disabled.";
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

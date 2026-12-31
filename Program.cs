@@ -90,7 +90,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
         connectionString,
         sqlOptions =>
         {
-            sqlOptions.MigrationsHistoryTable("TDA_EFMigrationsHistory");
+            sqlOptions.MigrationsHistoryTable("QRU_EFMigrationsHistory");
         }));
 
 

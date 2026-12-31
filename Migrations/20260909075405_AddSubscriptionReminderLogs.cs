@@ -12,7 +12,7 @@ namespace RestaurantQR.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "TDA_SubscriptionReminderLogs",
+                name: "QRU_SubscriptionReminderLogs",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -24,18 +24,18 @@ namespace RestaurantQR.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TDA_SubscriptionReminderLogs", x => x.Id);
+                    table.PrimaryKey("PK_QRU_SubscriptionReminderLogs", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_TDA_SubscriptionReminderLogs_TDA_Subscriptions_SubscriptionId",
+                        name: "FK_QRU_SubscriptionReminderLogs_QRU_Subscriptions_SubscriptionId",
                         column: x => x.SubscriptionId,
-                        principalTable: "TDA_Subscriptions",
+                        principalTable: "QRU_Subscriptions",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_TDA_SubscriptionReminderLogs_SubscriptionId_DaysRemaining_ReminderType",
-                table: "TDA_SubscriptionReminderLogs",
+                name: "IX_QRU_SubscriptionReminderLogs_SubscriptionId_DaysRemaining_ReminderType",
+                table: "QRU_SubscriptionReminderLogs",
                 columns: new[] { "SubscriptionId", "DaysRemaining", "ReminderType" },
                 unique: true);
         }
@@ -44,7 +44,7 @@ namespace RestaurantQR.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "TDA_SubscriptionReminderLogs");
+                name: "QRU_SubscriptionReminderLogs");
         }
     }
 }

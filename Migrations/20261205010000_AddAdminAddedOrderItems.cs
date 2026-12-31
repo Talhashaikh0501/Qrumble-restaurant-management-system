@@ -14,7 +14,7 @@ namespace RestaurantQR.Migrations
         {
             migrationBuilder.AddColumn<bool>(
                 name: "AddedByAdmin",
-                table: "TDA_OrderItems",
+                table: "QRU_OrderItems",
                 type: "bit",
                 nullable: false,
                 defaultValue: false);
@@ -22,7 +22,7 @@ namespace RestaurantQR.Migrations
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(name: "AddedByAdmin", table: "TDA_OrderItems");
+            migrationBuilder.DropColumn(name: "AddedByAdmin", table: "QRU_OrderItems");
         }
     }
 }

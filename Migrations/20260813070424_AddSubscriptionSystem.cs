@@ -14,7 +14,7 @@ namespace RestaurantQR.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "TDA_SubscriptionPlans",
+                name: "QRU_SubscriptionPlans",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -29,11 +29,11 @@ namespace RestaurantQR.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TDA_SubscriptionPlans", x => x.Id);
+                    table.PrimaryKey("PK_QRU_SubscriptionPlans", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "TDA_Subscriptions",
+                name: "QRU_Subscriptions",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -55,23 +55,23 @@ namespace RestaurantQR.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TDA_Subscriptions", x => x.Id);
+                    table.PrimaryKey("PK_QRU_Subscriptions", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_TDA_Subscriptions_TDA_Restaurants_RestaurantId",
+                        name: "FK_QRU_Subscriptions_QRU_Restaurants_RestaurantId",
                         column: x => x.RestaurantId,
-                        principalTable: "TDA_Restaurants",
+                        principalTable: "QRU_Restaurants",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_TDA_Subscriptions_TDA_SubscriptionPlans_SubscriptionPlanId",
+                        name: "FK_QRU_Subscriptions_QRU_SubscriptionPlans_SubscriptionPlanId",
                         column: x => x.SubscriptionPlanId,
-                        principalTable: "TDA_SubscriptionPlans",
+                        principalTable: "QRU_SubscriptionPlans",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.InsertData(
-                table: "TDA_SubscriptionPlans",
+                table: "QRU_SubscriptionPlans",
                 columns: new[] { "Id", "CreatedAt", "DurationDays", "IsActive", "IsCustom", "Name", "Price", "UpdatedAt" },
                 values: new object[,]
                 {
@@ -80,13 +80,13 @@ namespace RestaurantQR.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_TDA_Subscriptions_RestaurantId",
-                table: "TDA_Subscriptions",
+                name: "IX_QRU_Subscriptions_RestaurantId",
+                table: "QRU_Subscriptions",
                 column: "RestaurantId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_TDA_Subscriptions_SubscriptionPlanId",
-                table: "TDA_Subscriptions",
+                name: "IX_QRU_Subscriptions_SubscriptionPlanId",
+                table: "QRU_Subscriptions",
                 column: "SubscriptionPlanId");
         }
 
@@ -94,10 +94,10 @@ namespace RestaurantQR.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "TDA_Subscriptions");
+                name: "QRU_Subscriptions");
 
             migrationBuilder.DropTable(
-                name: "TDA_SubscriptionPlans");
+                name: "QRU_SubscriptionPlans");
         }
     }
 }

@@ -12,7 +12,7 @@ namespace RestaurantQR.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "TDA_AspNetRoles",
+                name: "QRU_AspNetRoles",
                 columns: table => new
                 {
                     Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
@@ -22,11 +22,11 @@ namespace RestaurantQR.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TDA_AspNetRoles", x => x.Id);
+                    table.PrimaryKey("PK_QRU_AspNetRoles", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "TDA_Restaurants",
+                name: "QRU_Restaurants",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -41,11 +41,11 @@ namespace RestaurantQR.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TDA_Restaurants", x => x.Id);
+                    table.PrimaryKey("PK_QRU_Restaurants", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "TDA_AspNetRoleClaims",
+                name: "QRU_AspNetRoleClaims",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -56,17 +56,17 @@ namespace RestaurantQR.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TDA_AspNetRoleClaims", x => x.Id);
+                    table.PrimaryKey("PK_QRU_AspNetRoleClaims", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_TDA_AspNetRoleClaims_TDA_AspNetRoles_RoleId",
+                        name: "FK_QRU_AspNetRoleClaims_QRU_AspNetRoles_RoleId",
                         column: x => x.RoleId,
-                        principalTable: "TDA_AspNetRoles",
+                        principalTable: "QRU_AspNetRoles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "TDA_AspNetUsers",
+                name: "QRU_AspNetUsers",
                 columns: table => new
                 {
                     Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
@@ -90,16 +90,16 @@ namespace RestaurantQR.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TDA_AspNetUsers", x => x.Id);
+                    table.PrimaryKey("PK_QRU_AspNetUsers", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_TDA_AspNetUsers_TDA_Restaurants_RestaurantId",
+                        name: "FK_QRU_AspNetUsers_QRU_Restaurants_RestaurantId",
                         column: x => x.RestaurantId,
-                        principalTable: "TDA_Restaurants",
+                        principalTable: "QRU_Restaurants",
                         principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
-                name: "TDA_Categories",
+                name: "QRU_Categories",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -111,17 +111,17 @@ namespace RestaurantQR.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TDA_Categories", x => x.Id);
+                    table.PrimaryKey("PK_QRU_Categories", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_TDA_Categories_TDA_Restaurants_RestaurantId",
+                        name: "FK_QRU_Categories_QRU_Restaurants_RestaurantId",
                         column: x => x.RestaurantId,
-                        principalTable: "TDA_Restaurants",
+                        principalTable: "QRU_Restaurants",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "TDA_RestaurantTables",
+                name: "QRU_RestaurantTables",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -134,17 +134,17 @@ namespace RestaurantQR.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TDA_RestaurantTables", x => x.Id);
+                    table.PrimaryKey("PK_QRU_RestaurantTables", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_TDA_RestaurantTables_TDA_Restaurants_RestaurantId",
+                        name: "FK_QRU_RestaurantTables_QRU_Restaurants_RestaurantId",
                         column: x => x.RestaurantId,
-                        principalTable: "TDA_Restaurants",
+                        principalTable: "QRU_Restaurants",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "TDA_AspNetUserClaims",
+                name: "QRU_AspNetUserClaims",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -155,17 +155,17 @@ namespace RestaurantQR.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TDA_AspNetUserClaims", x => x.Id);
+                    table.PrimaryKey("PK_QRU_AspNetUserClaims", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_TDA_AspNetUserClaims_TDA_AspNetUsers_UserId",
+                        name: "FK_QRU_AspNetUserClaims_QRU_AspNetUsers_UserId",
                         column: x => x.UserId,
-                        principalTable: "TDA_AspNetUsers",
+                        principalTable: "QRU_AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "TDA_AspNetUserLogins",
+                name: "QRU_AspNetUserLogins",
                 columns: table => new
                 {
                     LoginProvider = table.Column<string>(type: "nvarchar(450)", nullable: false),
@@ -175,17 +175,17 @@ namespace RestaurantQR.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TDA_AspNetUserLogins", x => new { x.LoginProvider, x.ProviderKey });
+                    table.PrimaryKey("PK_QRU_AspNetUserLogins", x => new { x.LoginProvider, x.ProviderKey });
                     table.ForeignKey(
-                        name: "FK_TDA_AspNetUserLogins_TDA_AspNetUsers_UserId",
+                        name: "FK_QRU_AspNetUserLogins_QRU_AspNetUsers_UserId",
                         column: x => x.UserId,
-                        principalTable: "TDA_AspNetUsers",
+                        principalTable: "QRU_AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "TDA_AspNetUserRoles",
+                name: "QRU_AspNetUserRoles",
                 columns: table => new
                 {
                     UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
@@ -193,23 +193,23 @@ namespace RestaurantQR.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TDA_AspNetUserRoles", x => new { x.UserId, x.RoleId });
+                    table.PrimaryKey("PK_QRU_AspNetUserRoles", x => new { x.UserId, x.RoleId });
                     table.ForeignKey(
-                        name: "FK_TDA_AspNetUserRoles_TDA_AspNetRoles_RoleId",
+                        name: "FK_QRU_AspNetUserRoles_QRU_AspNetRoles_RoleId",
                         column: x => x.RoleId,
-                        principalTable: "TDA_AspNetRoles",
+                        principalTable: "QRU_AspNetRoles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_TDA_AspNetUserRoles_TDA_AspNetUsers_UserId",
+                        name: "FK_QRU_AspNetUserRoles_QRU_AspNetUsers_UserId",
                         column: x => x.UserId,
-                        principalTable: "TDA_AspNetUsers",
+                        principalTable: "QRU_AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "TDA_AspNetUserTokens",
+                name: "QRU_AspNetUserTokens",
                 columns: table => new
                 {
                     UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
@@ -219,17 +219,17 @@ namespace RestaurantQR.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TDA_AspNetUserTokens", x => new { x.UserId, x.LoginProvider, x.Name });
+                    table.PrimaryKey("PK_QRU_AspNetUserTokens", x => new { x.UserId, x.LoginProvider, x.Name });
                     table.ForeignKey(
-                        name: "FK_TDA_AspNetUserTokens_TDA_AspNetUsers_UserId",
+                        name: "FK_QRU_AspNetUserTokens_QRU_AspNetUsers_UserId",
                         column: x => x.UserId,
-                        principalTable: "TDA_AspNetUsers",
+                        principalTable: "QRU_AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "TDA_MenuItems",
+                name: "QRU_MenuItems",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -243,17 +243,17 @@ namespace RestaurantQR.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TDA_MenuItems", x => x.Id);
+                    table.PrimaryKey("PK_QRU_MenuItems", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_TDA_MenuItems_TDA_Categories_CategoryId",
+                        name: "FK_QRU_MenuItems_QRU_Categories_CategoryId",
                         column: x => x.CategoryId,
-                        principalTable: "TDA_Categories",
+                        principalTable: "QRU_Categories",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "TDA_Orders",
+                name: "QRU_Orders",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -273,23 +273,23 @@ namespace RestaurantQR.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TDA_Orders", x => x.Id);
+                    table.PrimaryKey("PK_QRU_Orders", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_TDA_Orders_TDA_RestaurantTables_RestaurantTableId",
+                        name: "FK_QRU_Orders_QRU_RestaurantTables_RestaurantTableId",
                         column: x => x.RestaurantTableId,
-                        principalTable: "TDA_RestaurantTables",
+                        principalTable: "QRU_RestaurantTables",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_TDA_Orders_TDA_Restaurants_RestaurantId",
+                        name: "FK_QRU_Orders_QRU_Restaurants_RestaurantId",
                         column: x => x.RestaurantId,
-                        principalTable: "TDA_Restaurants",
+                        principalTable: "QRU_Restaurants",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
-                name: "TDA_OrderItems",
+                name: "QRU_OrderItems",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -303,98 +303,98 @@ namespace RestaurantQR.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TDA_OrderItems", x => x.Id);
+                    table.PrimaryKey("PK_QRU_OrderItems", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_TDA_OrderItems_TDA_MenuItems_MenuItemId",
+                        name: "FK_QRU_OrderItems_QRU_MenuItems_MenuItemId",
                         column: x => x.MenuItemId,
-                        principalTable: "TDA_MenuItems",
+                        principalTable: "QRU_MenuItems",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_TDA_OrderItems_TDA_Orders_OrderId",
+                        name: "FK_QRU_OrderItems_QRU_Orders_OrderId",
                         column: x => x.OrderId,
-                        principalTable: "TDA_Orders",
+                        principalTable: "QRU_Orders",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_TDA_AspNetRoleClaims_RoleId",
-                table: "TDA_AspNetRoleClaims",
+                name: "IX_QRU_AspNetRoleClaims_RoleId",
+                table: "QRU_AspNetRoleClaims",
                 column: "RoleId");
 
             migrationBuilder.CreateIndex(
                 name: "RoleNameIndex",
-                table: "TDA_AspNetRoles",
+                table: "QRU_AspNetRoles",
                 column: "NormalizedName",
                 unique: true,
                 filter: "[NormalizedName] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
-                name: "IX_TDA_AspNetUserClaims_UserId",
-                table: "TDA_AspNetUserClaims",
+                name: "IX_QRU_AspNetUserClaims_UserId",
+                table: "QRU_AspNetUserClaims",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_TDA_AspNetUserLogins_UserId",
-                table: "TDA_AspNetUserLogins",
+                name: "IX_QRU_AspNetUserLogins_UserId",
+                table: "QRU_AspNetUserLogins",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_TDA_AspNetUserRoles_RoleId",
-                table: "TDA_AspNetUserRoles",
+                name: "IX_QRU_AspNetUserRoles_RoleId",
+                table: "QRU_AspNetUserRoles",
                 column: "RoleId");
 
             migrationBuilder.CreateIndex(
                 name: "EmailIndex",
-                table: "TDA_AspNetUsers",
+                table: "QRU_AspNetUsers",
                 column: "NormalizedEmail");
 
             migrationBuilder.CreateIndex(
-                name: "IX_TDA_AspNetUsers_RestaurantId",
-                table: "TDA_AspNetUsers",
+                name: "IX_QRU_AspNetUsers_RestaurantId",
+                table: "QRU_AspNetUsers",
                 column: "RestaurantId");
 
             migrationBuilder.CreateIndex(
                 name: "UserNameIndex",
-                table: "TDA_AspNetUsers",
+                table: "QRU_AspNetUsers",
                 column: "NormalizedUserName",
                 unique: true,
                 filter: "[NormalizedUserName] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
-                name: "IX_TDA_Categories_RestaurantId",
-                table: "TDA_Categories",
+                name: "IX_QRU_Categories_RestaurantId",
+                table: "QRU_Categories",
                 column: "RestaurantId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_TDA_MenuItems_CategoryId",
-                table: "TDA_MenuItems",
+                name: "IX_QRU_MenuItems_CategoryId",
+                table: "QRU_MenuItems",
                 column: "CategoryId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_TDA_OrderItems_MenuItemId",
-                table: "TDA_OrderItems",
+                name: "IX_QRU_OrderItems_MenuItemId",
+                table: "QRU_OrderItems",
                 column: "MenuItemId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_TDA_OrderItems_OrderId",
-                table: "TDA_OrderItems",
+                name: "IX_QRU_OrderItems_OrderId",
+                table: "QRU_OrderItems",
                 column: "OrderId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_TDA_Orders_RestaurantId",
-                table: "TDA_Orders",
+                name: "IX_QRU_Orders_RestaurantId",
+                table: "QRU_Orders",
                 column: "RestaurantId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_TDA_Orders_RestaurantTableId",
-                table: "TDA_Orders",
+                name: "IX_QRU_Orders_RestaurantTableId",
+                table: "QRU_Orders",
                 column: "RestaurantTableId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_TDA_RestaurantTables_RestaurantId",
-                table: "TDA_RestaurantTables",
+                name: "IX_QRU_RestaurantTables_RestaurantId",
+                table: "QRU_RestaurantTables",
                 column: "RestaurantId");
         }
 
@@ -402,43 +402,43 @@ namespace RestaurantQR.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "TDA_AspNetRoleClaims");
+                name: "QRU_AspNetRoleClaims");
 
             migrationBuilder.DropTable(
-                name: "TDA_AspNetUserClaims");
+                name: "QRU_AspNetUserClaims");
 
             migrationBuilder.DropTable(
-                name: "TDA_AspNetUserLogins");
+                name: "QRU_AspNetUserLogins");
 
             migrationBuilder.DropTable(
-                name: "TDA_AspNetUserRoles");
+                name: "QRU_AspNetUserRoles");
 
             migrationBuilder.DropTable(
-                name: "TDA_AspNetUserTokens");
+                name: "QRU_AspNetUserTokens");
 
             migrationBuilder.DropTable(
-                name: "TDA_OrderItems");
+                name: "QRU_OrderItems");
 
             migrationBuilder.DropTable(
-                name: "TDA_AspNetRoles");
+                name: "QRU_AspNetRoles");
 
             migrationBuilder.DropTable(
-                name: "TDA_AspNetUsers");
+                name: "QRU_AspNetUsers");
 
             migrationBuilder.DropTable(
-                name: "TDA_MenuItems");
+                name: "QRU_MenuItems");
 
             migrationBuilder.DropTable(
-                name: "TDA_Orders");
+                name: "QRU_Orders");
 
             migrationBuilder.DropTable(
-                name: "TDA_Categories");
+                name: "QRU_Categories");
 
             migrationBuilder.DropTable(
-                name: "TDA_RestaurantTables");
+                name: "QRU_RestaurantTables");
 
             migrationBuilder.DropTable(
-                name: "TDA_Restaurants");
+                name: "QRU_Restaurants");
         }
     }
 }

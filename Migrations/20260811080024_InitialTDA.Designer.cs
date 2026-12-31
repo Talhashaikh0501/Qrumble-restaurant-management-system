@@ -49,7 +49,7 @@ namespace RestaurantQR.Migrations
                         .HasDatabaseName("RoleNameIndex")
                         .HasFilter("[NormalizedName] IS NOT NULL");
 
-                    b.ToTable("TDA_AspNetRoles", (string)null);
+                    b.ToTable("QRU_AspNetRoles", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -74,7 +74,7 @@ namespace RestaurantQR.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("TDA_AspNetRoleClaims", (string)null);
+                    b.ToTable("QRU_AspNetRoleClaims", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
@@ -99,7 +99,7 @@ namespace RestaurantQR.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("TDA_AspNetUserClaims", (string)null);
+                    b.ToTable("QRU_AspNetUserClaims", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
@@ -121,7 +121,7 @@ namespace RestaurantQR.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("TDA_AspNetUserLogins", (string)null);
+                    b.ToTable("QRU_AspNetUserLogins", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
@@ -136,7 +136,7 @@ namespace RestaurantQR.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("TDA_AspNetUserRoles", (string)null);
+                    b.ToTable("QRU_AspNetUserRoles", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
@@ -155,7 +155,7 @@ namespace RestaurantQR.Migrations
 
                     b.HasKey("UserId", "LoginProvider", "Name");
 
-                    b.ToTable("TDA_AspNetUserTokens", (string)null);
+                    b.ToTable("QRU_AspNetUserTokens", (string)null);
                 });
 
             modelBuilder.Entity("RestaurantQR.Models.ApplicationUser", b =>
@@ -231,7 +231,7 @@ namespace RestaurantQR.Migrations
 
                     b.HasIndex("RestaurantId");
 
-                    b.ToTable("TDA_AspNetUsers", (string)null);
+                    b.ToTable("QRU_AspNetUsers", (string)null);
                 });
 
             modelBuilder.Entity("RestaurantQR.Models.Category", b =>
@@ -260,7 +260,7 @@ namespace RestaurantQR.Migrations
 
                     b.HasIndex("RestaurantId");
 
-                    b.ToTable("TDA_Categories", (string)null);
+                    b.ToTable("QRU_Categories", (string)null);
                 });
 
             modelBuilder.Entity("RestaurantQR.Models.MenuItem", b =>
@@ -297,7 +297,7 @@ namespace RestaurantQR.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("TDA_MenuItems", (string)null);
+                    b.ToTable("QRU_MenuItems", (string)null);
                 });
 
             modelBuilder.Entity("RestaurantQR.Models.Order", b =>
@@ -357,7 +357,7 @@ namespace RestaurantQR.Migrations
 
                     b.HasIndex("RestaurantTableId");
 
-                    b.ToTable("TDA_Orders", (string)null);
+                    b.ToTable("QRU_Orders", (string)null);
                 });
 
             modelBuilder.Entity("RestaurantQR.Models.OrderItem", b =>
@@ -394,7 +394,7 @@ namespace RestaurantQR.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.ToTable("TDA_OrderItems", (string)null);
+                    b.ToTable("QRU_OrderItems", (string)null);
                 });
 
             modelBuilder.Entity("RestaurantQR.Models.Restaurant", b =>
@@ -434,7 +434,7 @@ namespace RestaurantQR.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("TDA_Restaurants", (string)null);
+                    b.ToTable("QRU_Restaurants", (string)null);
                 });
 
             modelBuilder.Entity("RestaurantQR.Models.RestaurantTable", b =>
@@ -468,7 +468,7 @@ namespace RestaurantQR.Migrations
 
                     b.HasIndex("RestaurantId");
 
-                    b.ToTable("TDA_RestaurantTables", (string)null);
+                    b.ToTable("QRU_RestaurantTables", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

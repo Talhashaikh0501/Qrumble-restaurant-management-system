@@ -12,7 +12,7 @@ namespace RestaurantQR.Migrations
         {
             migrationBuilder.AddColumn<bool>(
                 name: "MenuOnlyMode",
-                table: "TDA_Restaurants",
+                table: "QRU_Restaurants",
                 type: "bit",
                 nullable: false,
                 defaultValue: false);
@@ -23,7 +23,7 @@ namespace RestaurantQR.Migrations
         {
             migrationBuilder.DropColumn(
                 name: "MenuOnlyMode",
-                table: "TDA_Restaurants");
+                table: "QRU_Restaurants");
         }
     }
 }

@@ -5,7 +5,8 @@ namespace RestaurantQR.Data
 {
     public static class SeedData
     {
-        private const string SuperAdminEmail = "superadmin@restaurantqr.com";
+        private const string SuperAdminEmail = "talhask407@gmail.com";
+        private const string PreviousSuperAdminEmail = "superadmin@restaurantqr.com";
         private const string PasswordResetEnvironmentVariable =
             "RESTQR_SUPERADMIN_RESET_PASSWORD";
 
@@ -53,6 +54,66 @@ namespace RestaurantQR.Data
 
             var superAdmin =
                 await userManager.FindByEmailAsync(SuperAdminEmail);
+
+            // Migrate the original default SuperAdmin login to the owner's
+            // preferred email when the new email is not already in use.
+            if (superAdmin == null)
+            {
+                var previousSuperAdmin =
+                    await userManager.FindByEmailAsync(PreviousSuperAdminEmail);
+
+                if (previousSuperAdmin != null)
+                {
+                    superAdmin = previousSuperAdmin;
+
+                    var userNameResult =
+                        await userManager.SetUserNameAsync(
+                            superAdmin,
+                            SuperAdminEmail);
+
+                    if (!userNameResult.Succeeded)
+                    {
+                        var errors = string.Join(
+                            ", ",
+                            userNameResult.Errors.Select(e => e.Description));
+
+                        throw new Exception(
+                            $"Failed to update SuperAdmin username: {errors}");
+                    }
+
+                    var emailResult =
+                        await userManager.SetEmailAsync(
+                            superAdmin,
+                            SuperAdminEmail);
+
+                    if (!emailResult.Succeeded)
+                    {
+                        var errors = string.Join(
+                            ", ",
+                            emailResult.Errors.Select(e => e.Description));
+
+                        throw new Exception(
+                            $"Failed to update SuperAdmin email: {errors}");
+                    }
+
+                    superAdmin.EmailConfirmed = true;
+                    var updateResult =
+                        await userManager.UpdateAsync(superAdmin);
+
+                    if (!updateResult.Succeeded)
+                    {
+                        var errors = string.Join(
+                            ", ",
+                            updateResult.Errors.Select(e => e.Description));
+
+                        throw new Exception(
+                            $"Failed to confirm SuperAdmin email: {errors}");
+                    }
+
+                    Console.WriteLine(
+                        "SuperAdmin email updated successfully.");
+                }
+            }
 
             if (superAdmin == null)
             {

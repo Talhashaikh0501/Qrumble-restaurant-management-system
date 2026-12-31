@@ -5041,3 +5041,87 @@ main,
         overflow: hidden;
     }
 }
+
+
+/* Final mobile header layout: keep the brand and menu control inside the viewport. */
+@media (max-width: 900px) {
+    .rq-public-header {
+        width: 100%;
+        padding: 10px 14px;
+        box-sizing: border-box;
+    }
+
+    .rq-nav-shell {
+        width: 100%;
+        min-width: 0;
+        min-height: 62px;
+        padding: 0 10px 0 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        box-sizing: border-box;
+    }
+
+    .rq-public-brand {
+        min-width: 0;
+        width: auto;
+        flex: 0 1 auto;
+        gap: 8px;
+        font-size: 1rem;
+        white-space: nowrap;
+    }
+
+    .rq-brand-mark {
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+        box-sizing: border-box;
+    }
+
+    .rq-desktop-nav,
+    .rq-nav-actions {
+        display: none !important;
+    }
+
+    .rq-menu-toggle {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        flex: 0 0 42px;
+        display: grid !important;
+        place-content: center;
+        gap: 5px;
+        margin-left: auto;
+        box-sizing: border-box;
+    }
+
+    .rq-mobile-menu {
+        top: 82px;
+        left: 14px;
+        right: 14px;
+        width: auto;
+        box-sizing: border-box;
+    }
+
+    .rq-public-header.is-scrolled {
+        padding-top: 8px;
+    }
+}
+
+@media (max-width: 380px) {
+    .rq-public-header {
+        padding-right: 10px;
+        padding-left: 10px;
+    }
+
+    .rq-nav-shell {
+        padding-left: 11px;
+        padding-right: 8px;
+        gap: 8px;
+    }
+
+    .rq-public-brand {
+        font-size: .94rem;
+    }
+}

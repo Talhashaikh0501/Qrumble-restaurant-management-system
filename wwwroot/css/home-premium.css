@@ -5017,3 +5017,27 @@ main,
     .rq-hero-menu-footer { padding:9px 7px; font-size:.5rem; }
     .rq-hero-preview-note { font-size:.58rem; }
 }
+
+
+/* Final mobile fit: account for the gap inside the available hero width. */
+@media (max-width: 600px) {
+    .rq-hero-product.rq-hero-qr-showcase {
+        display: grid;
+        grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+        gap: 10px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .rq-hero-qr-card,
+    .rq-hero-menu-preview {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .rq-hero-menu-preview {
+        overflow: hidden;
+    }
+}

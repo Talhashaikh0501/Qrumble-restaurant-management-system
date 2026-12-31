@@ -12,7 +12,7 @@ namespace RestaurantQR.Migrations
         {
             migrationBuilder.AddColumn<string>(
                 name: "CustomerName",
-                table: "TDA_Orders",
+                table: "QRU_Orders",
                 type: "nvarchar(80)",
                 maxLength: 80,
                 nullable: false,
@@ -20,7 +20,7 @@ namespace RestaurantQR.Migrations
 
             migrationBuilder.AddColumn<string>(
                 name: "CustomerPhone",
-                table: "TDA_Orders",
+                table: "QRU_Orders",
                 type: "nvarchar(24)",
                 maxLength: 24,
                 nullable: false,
@@ -32,11 +32,11 @@ namespace RestaurantQR.Migrations
         {
             migrationBuilder.DropColumn(
                 name: "CustomerName",
-                table: "TDA_Orders");
+                table: "QRU_Orders");
 
             migrationBuilder.DropColumn(
                 name: "CustomerPhone",
-                table: "TDA_Orders");
+                table: "QRU_Orders");
         }
     }
 }

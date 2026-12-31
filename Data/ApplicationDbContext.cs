@@ -70,39 +70,39 @@ namespace RestaurantQR.Data
             // =====================================================
 
             builder.Entity<Restaurant>()
-                .ToTable("TDA_Restaurants");
+                .ToTable("QRU_Restaurants");
 
             builder.Entity<RestaurantTable>()
-                .ToTable("TDA_RestaurantTables");
+                .ToTable("QRU_RestaurantTables");
 
             builder.Entity<Category>()
-                .ToTable("TDA_Categories");
+                .ToTable("QRU_Categories");
 
             builder.Entity<MenuItem>()
-                .ToTable("TDA_MenuItems");
+                .ToTable("QRU_MenuItems");
 
             builder.Entity<MenuItemOption>()
-                .ToTable("TDA_MenuItemOptions");
+                .ToTable("QRU_MenuItemOptions");
 
             builder.Entity<Order>()
-                .ToTable("TDA_Orders");
+                .ToTable("QRU_Orders");
 
             builder.Entity<OrderItem>()
-                .ToTable("TDA_OrderItems");
+                .ToTable("QRU_OrderItems");
 
             builder.Entity<SubscriptionPlan>()
-                .ToTable("TDA_SubscriptionPlans");
+                .ToTable("QRU_SubscriptionPlans");
 
             builder.Entity<Subscription>()
-                .ToTable("TDA_Subscriptions");
+                .ToTable("QRU_Subscriptions");
 
             builder.Entity<PlatformPaymentSetting>()
-                .ToTable("TDA_PlatformPaymentSettings");
+                .ToTable("QRU_PlatformPaymentSettings");
 
 
             // NEW
             builder.Entity<SubscriptionReminderLog>()
-                .ToTable("TDA_SubscriptionReminderLogs");
+                .ToTable("QRU_SubscriptionReminderLogs");
 
 
             // =====================================================
@@ -110,25 +110,25 @@ namespace RestaurantQR.Data
             // =====================================================
 
             builder.Entity<ApplicationUser>()
-                .ToTable("TDA_AspNetUsers");
+                .ToTable("QRU_AspNetUsers");
 
             builder.Entity<IdentityRole>()
-                .ToTable("TDA_AspNetRoles");
+                .ToTable("QRU_AspNetRoles");
 
             builder.Entity<IdentityRoleClaim<string>>()
-                .ToTable("TDA_AspNetRoleClaims");
+                .ToTable("QRU_AspNetRoleClaims");
 
             builder.Entity<IdentityUserClaim<string>>()
-                .ToTable("TDA_AspNetUserClaims");
+                .ToTable("QRU_AspNetUserClaims");
 
             builder.Entity<IdentityUserLogin<string>>()
-                .ToTable("TDA_AspNetUserLogins");
+                .ToTable("QRU_AspNetUserLogins");
 
             builder.Entity<IdentityUserRole<string>>()
-                .ToTable("TDA_AspNetUserRoles");
+                .ToTable("QRU_AspNetUserRoles");
 
             builder.Entity<IdentityUserToken<string>>()
-                .ToTable("TDA_AspNetUserTokens");
+                .ToTable("QRU_AspNetUserTokens");
 
 
             // =====================================================

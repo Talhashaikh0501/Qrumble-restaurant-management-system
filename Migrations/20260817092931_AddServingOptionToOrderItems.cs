@@ -12,27 +12,27 @@ namespace RestaurantQR.Migrations
         {
             migrationBuilder.AddColumn<int>(
                 name: "MenuItemOptionId",
-                table: "TDA_OrderItems",
+                table: "QRU_OrderItems",
                 type: "int",
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "OptionName",
-                table: "TDA_OrderItems",
+                table: "QRU_OrderItems",
                 type: "nvarchar(100)",
                 maxLength: 100,
                 nullable: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_TDA_OrderItems_MenuItemOptionId",
-                table: "TDA_OrderItems",
+                name: "IX_QRU_OrderItems_MenuItemOptionId",
+                table: "QRU_OrderItems",
                 column: "MenuItemOptionId");
 
             migrationBuilder.AddForeignKey(
-                name: "FK_TDA_OrderItems_TDA_MenuItemOptions_MenuItemOptionId",
-                table: "TDA_OrderItems",
+                name: "FK_QRU_OrderItems_QRU_MenuItemOptions_MenuItemOptionId",
+                table: "QRU_OrderItems",
                 column: "MenuItemOptionId",
-                principalTable: "TDA_MenuItemOptions",
+                principalTable: "QRU_MenuItemOptions",
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Restrict);
         }
@@ -41,20 +41,20 @@ namespace RestaurantQR.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropForeignKey(
-                name: "FK_TDA_OrderItems_TDA_MenuItemOptions_MenuItemOptionId",
-                table: "TDA_OrderItems");
+                name: "FK_QRU_OrderItems_QRU_MenuItemOptions_MenuItemOptionId",
+                table: "QRU_OrderItems");
 
             migrationBuilder.DropIndex(
-                name: "IX_TDA_OrderItems_MenuItemOptionId",
-                table: "TDA_OrderItems");
+                name: "IX_QRU_OrderItems_MenuItemOptionId",
+                table: "QRU_OrderItems");
 
             migrationBuilder.DropColumn(
                 name: "MenuItemOptionId",
-                table: "TDA_OrderItems");
+                table: "QRU_OrderItems");
 
             migrationBuilder.DropColumn(
                 name: "OptionName",
-                table: "TDA_OrderItems");
+                table: "QRU_OrderItems");
         }
     }
 }

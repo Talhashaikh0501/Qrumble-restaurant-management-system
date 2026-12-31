@@ -38,6 +38,15 @@ currentController.Equals(
             StringComparison.OrdinalIgnoreCase
         );
 
+    var isPaymentRequests =
+        currentController.Equals(
+            "Subscription",
+            StringComparison.OrdinalIgnoreCase
+        ) && currentAction.Equals(
+            "PaymentRequests",
+            StringComparison.OrdinalIgnoreCase
+        );
+
     var isSubscription =
         currentController.Equals(
             "Subscription",
@@ -53,15 +62,6 @@ currentController.Equals(
     var isAccount =
         currentController.Equals(
             "Account",
-            StringComparison.OrdinalIgnoreCase
-        );
-
-    var isPaymentRequests =
-        currentController.Equals(
-            "Subscription",
-            StringComparison.OrdinalIgnoreCase
-        ) && currentAction.Equals(
-            "PaymentRequests",
             StringComparison.OrdinalIgnoreCase
         );
 

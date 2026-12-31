@@ -15,14 +15,14 @@ namespace RestaurantQR.Migrations
         {
             migrationBuilder.AddColumn<bool>(
                 name: "GoogleReviewEnabled",
-                table: "TDA_Restaurants",
+                table: "QRU_Restaurants",
                 type: "bit",
                 nullable: false,
                 defaultValue: false);
 
             migrationBuilder.AddColumn<string>(
                 name: "GoogleReviewUrl",
-                table: "TDA_Restaurants",
+                table: "QRU_Restaurants",
                 type: "nvarchar(1000)",
                 maxLength: 1000,
                 nullable: true);
@@ -30,8 +30,8 @@ namespace RestaurantQR.Migrations
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(name: "GoogleReviewEnabled", table: "TDA_Restaurants");
-            migrationBuilder.DropColumn(name: "GoogleReviewUrl", table: "TDA_Restaurants");
+            migrationBuilder.DropColumn(name: "GoogleReviewEnabled", table: "QRU_Restaurants");
+            migrationBuilder.DropColumn(name: "GoogleReviewUrl", table: "QRU_Restaurants");
         }
     }
 }

@@ -42,7 +42,7 @@ currentController.Equals(
         currentController.Equals(
             "Subscription",
             StringComparison.OrdinalIgnoreCase
-        ) && !isRenewals;
+        ) && !isRenewals && !isPaymentRequests;
 
     var isPaymentSettings =
         currentController.Equals(

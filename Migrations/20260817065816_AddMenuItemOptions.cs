@@ -11,7 +11,7 @@ namespace RestaurantQR.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "TDA_MenuItemOptions",
+                name: "QRU_MenuItemOptions",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -24,18 +24,18 @@ namespace RestaurantQR.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TDA_MenuItemOptions", x => x.Id);
+                    table.PrimaryKey("PK_QRU_MenuItemOptions", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_TDA_MenuItemOptions_TDA_MenuItems_MenuItemId",
+                        name: "FK_QRU_MenuItemOptions_QRU_MenuItems_MenuItemId",
                         column: x => x.MenuItemId,
-                        principalTable: "TDA_MenuItems",
+                        principalTable: "QRU_MenuItems",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_TDA_MenuItemOptions_MenuItemId",
-                table: "TDA_MenuItemOptions",
+                name: "IX_QRU_MenuItemOptions_MenuItemId",
+                table: "QRU_MenuItemOptions",
                 column: "MenuItemId");
         }
 
@@ -43,7 +43,7 @@ namespace RestaurantQR.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "TDA_MenuItemOptions");
+                name: "QRU_MenuItemOptions");
         }
     }
 }

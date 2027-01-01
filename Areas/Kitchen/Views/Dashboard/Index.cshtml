@@ -420,6 +420,46 @@
         font-size: 10px;
     }
 
+    .kitchen-order-timer {
+        display: inline-flex;
+        align-items: center;
+        margin: 0 0 14px;
+        padding: 7px 11px;
+        border-radius: 999px;
+        background: rgba(143,163,91,.13);
+        color: #536b35;
+        font-size: 11px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .kitchen-order-timer.is-warning {
+        background: rgba(200,149,66,.15);
+        color: #93651f;
+    }
+
+    .kitchen-order-timer.is-delayed {
+        background: rgba(163,77,67,.13);
+        color: #963f36;
+    }
+
+    .kitchen-sound-button {
+        min-height: 38px;
+        padding: 0 13px;
+        border: 1px solid rgba(111,78,55,.2);
+        border-radius: 20px;
+        background: rgba(255,253,247,.9);
+        color: #4B3832;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .kitchen-sound-button.is-enabled {
+        border-color: rgba(143,163,91,.45);
+        background: rgba(143,163,91,.12);
+    }
+
     .time-value {
         color: #6F4E37;
         font-weight: 600;
@@ -647,7 +687,10 @@
 
     <div class="orders-header">
         <div class="orders-title">Active Orders</div>
-        <div class="orders-count">@orders.Count ACTIVE</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="kitchen-sound-button" id="kitchenOrderSoundToggle" aria-pressed="false">Enable sound</button>
+            <div class="orders-count">@orders.Count ACTIVE</div>
+        </div>
     </div>
 
     @if (!orders.Any())
@@ -718,6 +761,12 @@
                     }
 
                     <div class="order-bottom">
+                        <div class="kitchen-order-timer"
+                             data-order-timer
+                             data-created-at="@order.CreatedAt.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ")">
+                            Waiting 00:00
+                        </div>
+
                         <div class="order-time">
                             <span>ORDERED AT</span>
                             <span class="time-value">
@@ -804,6 +853,89 @@
         updateKitchenClock();
         setInterval(updateKitchenClock, 1000);
 
+        // Original one-second Qrumble two-tone chime.
+        // Audio is enabled only after the staff member taps the button.
+        let kitchenOrderSoundEnabled = false;
+        let kitchenAudioContext = null;
+        const kitchenSoundToggle = document.getElementById("kitchenOrderSoundToggle");
+
+        function playKitchenNewOrderChime() {
+            if (!kitchenOrderSoundEnabled) return;
+
+            const AudioContextType = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextType) return;
+
+            try {
+                if (!kitchenAudioContext) kitchenAudioContext = new AudioContextType();
+                if (kitchenAudioContext.state === "suspended") kitchenAudioContext.resume();
+
+                const startAt = kitchenAudioContext.currentTime + 0.02;
+                [
+                    { frequency: 740, start: 0, duration: 0.38 },
+                    { frequency: 988, start: 0.42, duration: 0.48 }
+                ].forEach(function (note) {
+                    const oscillator = kitchenAudioContext.createOscillator();
+                    const gain = kitchenAudioContext.createGain();
+                    oscillator.type = "sine";
+                    oscillator.frequency.setValueAtTime(note.frequency, startAt + note.start);
+                    gain.gain.setValueAtTime(0.0001, startAt + note.start);
+                    gain.gain.exponentialRampToValueAtTime(0.16, startAt + note.start + 0.025);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + note.start + note.duration);
+                    oscillator.connect(gain);
+                    gain.connect(kitchenAudioContext.destination);
+                    oscillator.start(startAt + note.start);
+                    oscillator.stop(startAt + note.start + note.duration + 0.03);
+                });
+            } catch (error) {
+                console.warn("Qrumble order sound could not play:", error);
+            }
+        }
+
+        if (kitchenSoundToggle) {
+            kitchenSoundToggle.addEventListener("click", async function () {
+                const AudioContextType = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextType) {
+                    kitchenSoundToggle.textContent = "Sound unavailable";
+                    return;
+                }
+
+                try {
+                    if (!kitchenAudioContext) kitchenAudioContext = new AudioContextType();
+                    await kitchenAudioContext.resume();
+                    kitchenOrderSoundEnabled = !kitchenOrderSoundEnabled;
+                    kitchenSoundToggle.setAttribute("aria-pressed", String(kitchenOrderSoundEnabled));
+                    kitchenSoundToggle.textContent = kitchenOrderSoundEnabled ? "Sound on" : "Enable sound";
+                    kitchenSoundToggle.classList.toggle("is-enabled", kitchenOrderSoundEnabled);
+                    if (kitchenOrderSoundEnabled) playKitchenNewOrderChime();
+                } catch (error) {
+                    console.warn("Unable to enable Qrumble order sound:", error);
+                }
+            });
+        }
+
+        function updateKitchenOrderTimers() {
+            const now = Date.now();
+            document.querySelectorAll("[data-order-timer]").forEach(function (timer) {
+                const createdAt = Date.parse(timer.getAttribute("data-created-at"));
+                if (!Number.isFinite(createdAt)) return;
+
+                const elapsedSeconds = Math.max(0, Math.floor((now - createdAt) / 1000));
+                const hours = Math.floor(elapsedSeconds / 3600);
+                const minutes = Math.floor((elapsedSeconds % 3600) / 60);
+                const seconds = elapsedSeconds % 60;
+                const clock = hours > 0
+                    ? String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0")
+                    : String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+
+                timer.textContent = "Waiting " + clock;
+                timer.classList.toggle("is-warning", elapsedSeconds >= 300 && elapsedSeconds < 900);
+                timer.classList.toggle("is-delayed", elapsedSeconds >= 900);
+            });
+        }
+
+        updateKitchenOrderTimers();
+        setInterval(updateKitchenOrderTimers, 1000);
+
         const connection = new signalR.HubConnectionBuilder()
             .withUrl("/orderHub")
             .withAutomaticReconnect()
@@ -811,6 +943,7 @@
 
         connection.on("NewOrder", function (order) {
             console.log("New order received:", order);
+            playKitchenNewOrderChime();
             window.location.reload();
         });
 

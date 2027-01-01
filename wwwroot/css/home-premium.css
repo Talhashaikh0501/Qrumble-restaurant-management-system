@@ -4873,28 +4873,6 @@ main,
         }
 }
 
-/**/
-
-
-/* Disable scroll-triggered reveal animations for smoother scrolling. */
-[data-reveal],
-[data-reveal].is-visible {
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
-    transition: none !important;
-    animation: none !important;
-}
-
-.rq-hero-copy.is-visible .rq-eyebrow,
-.rq-hero-copy.is-visible h1,
-.rq-hero-copy.is-visible .rq-hero-lead,
-.rq-hero-copy.is-visible .rq-hero-actions,
-.rq-hero-copy.is-visible .rq-hero-proof {
-    animation: none !important;
-}
-
-
 /* Static homepage product preview and feature tiles */
 .rq-hero-product.rq-hero-qr-showcase {
     min-height: 570px;

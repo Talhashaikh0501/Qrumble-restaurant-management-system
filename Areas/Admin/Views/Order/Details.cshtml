@@ -688,16 +688,34 @@
         </div>
 
 
-        <a asp-action="Index"
-           class="order-back-btn">
+        @if (Model.Status == "Completed")
+        {
+            <a asp-area="Admin"
+               asp-controller="LiveOrder"
+               asp-action="Index"
+               class="order-back-btn">
 
-            <span class="order-back-arrow">
-                ←
-            </span>
+                <span class="order-back-arrow">
+                    ←
+                </span>
 
-            Back to Orders
+                Back to Live Orders
 
-        </a>
+            </a>
+        }
+        else
+        {
+            <a asp-action="Index"
+               class="order-back-btn">
+
+                <span class="order-back-arrow">
+                    ←
+                </span>
+
+                Back to Orders
+
+            </a>
+        }
 
     </div>
 

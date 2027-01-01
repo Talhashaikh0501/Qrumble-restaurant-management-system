@@ -375,6 +375,47 @@
         font-size: 10px;
     }
 
+    .lo-order-timer {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(143,163,91,.13);
+        color: #536b35;
+        font-size: 11px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .lo-order-timer.is-warning {
+        background: rgba(200,149,66,.15);
+        color: #93651f;
+    }
+
+    .lo-order-timer.is-delayed {
+        background: rgba(163,77,67,.13);
+        color: #963f36;
+    }
+
+    .lo-sound-button {
+        min-height: 38px;
+        padding: 0 13px;
+        border: 1px solid var(--lo-line);
+        border-radius: 20px;
+        background: rgba(255,253,247,.9);
+        color: var(--lo-ink);
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .lo-sound-button.is-enabled {
+        border-color: rgba(143,163,91,.45);
+        background: rgba(143,163,91,.12);
+    }
+
     .lo-status {
         min-height: 31px;
         padding: 0 12px;
@@ -713,7 +754,14 @@
                     <span class="lo-live-dot"></span>
                 </span>
 
-                <span class="lo-live-copy">
+                <button type="button"
+                    class="lo-sound-button"
+                    id="liveOrderSoundToggle"
+                    aria-pressed="false">
+                Enable sound
+            </button>
+
+            <span class="lo-live-copy">
 
                     <span class="lo-live-label">
                         Live Connection
@@ -822,6 +870,12 @@
 
                                 <div class="lo-order-time">
                                     @order.CreatedAt.ToString("dd MMM yyyy · hh:mm tt")
+                                </div>
+
+                                <div class="lo-order-timer"
+                                     data-order-timer
+                                     data-created-at="@order.CreatedAt.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ")">
+                                    Waiting 00:00
                                 </div>
 
                             </div>
@@ -935,6 +989,104 @@
 
                 let reloadTimer = null;
 
+                // A short, original two-tone Qrumble chime.
+                // Browsers require a user gesture before audio can play.
+                let orderSoundEnabled = false;
+                let orderAudioContext = null;
+                const soundToggle = document.getElementById("liveOrderSoundToggle");
+
+                function playNewOrderChime() {
+                    if (!orderSoundEnabled) return;
+
+                    const AudioContextType = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextType) return;
+
+                    try {
+                        if (!orderAudioContext) {
+                            orderAudioContext = new AudioContextType();
+                        }
+
+                        if (orderAudioContext.state === "suspended") {
+                            orderAudioContext.resume();
+                        }
+
+                        const startAt = orderAudioContext.currentTime + 0.02;
+                        const notes = [
+                            { frequency: 740, start: 0, duration: 0.38 },
+                            { frequency: 988, start: 0.42, duration: 0.48 }
+                        ];
+
+                        notes.forEach(function (note) {
+                            const oscillator = orderAudioContext.createOscillator();
+                            const gain = orderAudioContext.createGain();
+
+                            oscillator.type = "sine";
+                            oscillator.frequency.setValueAtTime(note.frequency, startAt + note.start);
+                            gain.gain.setValueAtTime(0.0001, startAt + note.start);
+                            gain.gain.exponentialRampToValueAtTime(0.16, startAt + note.start + 0.025);
+                            gain.gain.exponentialRampToValueAtTime(0.0001, startAt + note.start + note.duration);
+
+                            oscillator.connect(gain);
+                            gain.connect(orderAudioContext.destination);
+                            oscillator.start(startAt + note.start);
+                            oscillator.stop(startAt + note.start + note.duration + 0.03);
+                        });
+                    } catch (error) {
+                        console.warn("Qrumble order sound could not play:", error);
+                    }
+                }
+
+                if (soundToggle) {
+                    soundToggle.addEventListener("click", async function () {
+                        const AudioContextType = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioContextType) {
+                            soundToggle.textContent = "Sound unavailable";
+                            return;
+                        }
+
+                        try {
+                            if (!orderAudioContext) {
+                                orderAudioContext = new AudioContextType();
+                            }
+                            await orderAudioContext.resume();
+                            orderSoundEnabled = !orderSoundEnabled;
+                            soundToggle.setAttribute("aria-pressed", String(orderSoundEnabled));
+                            soundToggle.textContent = orderSoundEnabled ? "Sound on" : "Enable sound";
+                            soundToggle.classList.toggle("is-enabled", orderSoundEnabled);
+
+                            if (orderSoundEnabled) {
+                                playNewOrderChime();
+                            }
+                        } catch (error) {
+                            console.warn("Unable to enable Qrumble order sound:", error);
+                        }
+                    });
+                }
+
+                function updateOrderTimers() {
+                    const now = Date.now();
+
+                    document.querySelectorAll("[data-order-timer]").forEach(function (timer) {
+                        const createdAt = Date.parse(timer.getAttribute("data-created-at"));
+                        if (!Number.isFinite(createdAt)) return;
+
+                        const elapsedSeconds = Math.max(0, Math.floor((now - createdAt) / 1000));
+                        const hours = Math.floor(elapsedSeconds / 3600);
+                        const minutes = Math.floor((elapsedSeconds % 3600) / 60);
+                        const seconds = elapsedSeconds % 60;
+                        const clock = hours > 0
+                            ? String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0")
+                            : String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+
+                        timer.textContent = "Waiting " + clock;
+                        timer.classList.toggle("is-warning", elapsedSeconds >= 300 && elapsedSeconds < 900);
+                        timer.classList.toggle("is-delayed", elapsedSeconds >= 900);
+                    });
+                }
+
+                updateOrderTimers();
+                window.setInterval(updateOrderTimers, 1000);
+
 
                 function setConnectionState(
                     state,
@@ -1030,6 +1182,8 @@
                             "Admin Live Orders: new order",
                             order
                         );
+
+                        playNewOrderChime();
 
                         scheduleLiveRefresh(
                             "New order received — updating live board..."

@@ -1485,6 +1485,13 @@ currentController.Equals(
 
                 }
 
+                // Keep non-null element references for use inside event-handler closures.
+                const safeHeader = header;
+                const safeButton = button;
+                const safeMenu = menu;
+                const safeOverlay = overlay;
+
+
 
                 /* =====================================================
                    OPEN MENU
@@ -1492,28 +1499,28 @@ currentController.Equals(
 
                 function openMenu() {
 
-                    button.classList.add(
+                    safeButton.classList.add(
                         "active"
                     );
 
 
-                    menu.classList.add(
+                    safeMenu.classList.add(
                         "open"
                     );
 
 
-                    overlay.classList.add(
+                    safeOverlay.classList.add(
                         "open"
                     );
 
 
-                    button.setAttribute(
+                    safeButton.setAttribute(
                         "aria-expanded",
                         "true"
                     );
 
 
-                    menu.setAttribute(
+                    safeMenu.setAttribute(
                         "aria-hidden",
                         "false"
                     );
@@ -1531,28 +1538,28 @@ currentController.Equals(
 
                 function closeMenu() {
 
-                    button.classList.remove(
+                    safeButton.classList.remove(
                         "active"
                     );
 
 
-                    menu.classList.remove(
+                    safeMenu.classList.remove(
                         "open"
                     );
 
 
-                    overlay.classList.remove(
+                    safeOverlay.classList.remove(
                         "open"
                     );
 
 
-                    button.setAttribute(
+                    safeButton.setAttribute(
                         "aria-expanded",
                         "false"
                     );
 
 
-                    menu.setAttribute(
+                    safeMenu.setAttribute(
                         "aria-hidden",
                         "true"
                     );
@@ -1568,7 +1575,7 @@ currentController.Equals(
                    THREE LINE BUTTON
                 ====================================================== */
 
-                button.addEventListener(
+                safeButton.addEventListener(
                     "click",
                     function (event) {
 
@@ -1578,7 +1585,7 @@ currentController.Equals(
 
 
                         if (
-                            menu.classList.contains(
+                            safeMenu.classList.contains(
                                 "open"
                             )
                         ) {
@@ -1600,7 +1607,7 @@ currentController.Equals(
                    OVERLAY CLICK
                 ====================================================== */
 
-                overlay.addEventListener(
+                safeOverlay.addEventListener(
                     "click",
                     function () {
 
@@ -1634,7 +1641,7 @@ currentController.Equals(
                    CLOSE MENU AFTER NAVIGATION CLICK
                 ====================================================== */
 
-                menu
+                safeMenu
                     .querySelectorAll(
                         ".rq-master-link"
                     )
@@ -1666,14 +1673,14 @@ currentController.Equals(
                             window.scrollY > 35
                         ) {
 
-                            header.classList.add(
+                            safeHeader.classList.add(
                                 "is-scrolled"
                             );
 
                         }
                         else {
 
-                            header.classList.remove(
+                            safeHeader.classList.remove(
                                 "is-scrolled"
                             );
 
@@ -1697,7 +1704,7 @@ currentController.Equals(
                         if (
                             window.innerWidth > 900
                             &&
-                            menu.classList.contains(
+                            safeMenu.classList.contains(
                                 "open"
                             )
                         ) {

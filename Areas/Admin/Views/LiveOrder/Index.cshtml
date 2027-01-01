@@ -1140,7 +1140,8 @@
 
 
                 function scheduleLiveRefresh(
-                    message
+                    message,
+                    delay
                 ) {
 
                     showToast(message);
@@ -1158,7 +1159,7 @@
                                 window.location.reload();
 
                             },
-                            650
+                            delay || 650
                         );
                 }
 
@@ -1186,7 +1187,8 @@
                         playNewOrderChime();
 
                         scheduleLiveRefresh(
-                            "New order received — updating live board..."
+                            "New order received — updating live board...",
+                            orderSoundEnabled ? 1100 : 650
                         );
                     }
                 );

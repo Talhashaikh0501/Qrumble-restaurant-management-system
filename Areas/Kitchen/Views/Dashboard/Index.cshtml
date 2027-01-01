@@ -944,7 +944,9 @@
         connection.on("NewOrder", function (order) {
             console.log("New order received:", order);
             playKitchenNewOrderChime();
-            window.location.reload();
+            window.setTimeout(function () {
+                window.location.reload();
+            }, kitchenOrderSoundEnabled ? 1100 : 0);
         });
 
         connection.on("OrderStatusChanged", function (update) {

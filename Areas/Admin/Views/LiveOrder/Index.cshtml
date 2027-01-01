@@ -874,7 +874,7 @@
 
                                 <div class="lo-order-timer"
                                      data-order-timer
-                                     data-created-at="@order.CreatedAt.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ")">
+                                     data-created-at="@DateTime.SpecifyKind(order.CreatedAt, DateTimeKind.Utc).ToString("yyyy-MM-ddTHH:mm:ss.fffZ")">
                                     Waiting 00:00
                                 </div>
 
